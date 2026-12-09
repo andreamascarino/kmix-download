@@ -3,7 +3,7 @@
   "version": "0.23.8",
   "build": 1315,
   "date": "2026-12-09T17:33:00+01:00",
-  "notes": "Prima versione di prova installabile di kMix per macOS (Intel).\nDentro ci sono GStreamer e NDI: non serve installare altro.\nL'aggiornamento dall'app non c'è ancora in questa versione: le prossime si scaricano da questa pagina.",
+  "notes": "Prima versione di prova installabile di kMix per macOS (Intel).\nDentro ci sono GStreamer e NDI: non serve installare altro.\nL'aggiornamento dall'app non c'è ancora in questa versione: le prossime si scaricano da questa pagina.\nCostruita dal ramo di lavoro del pacchetto macOS (commit be9a6cf), non ancora in main.",
   "limits": [
     "Stream RTMPS dal pacchetto: non ancora provato, probabilmente non funziona (RTMP e SRT sì).",
     "Mac con chip Apple: gira solo con Rosetta e non è mai stato provato. La versione nativa è in preparazione.",
