@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scarica kMix</title>
+<meta name="description" content="kMix, mixer video per regie live su NDI. Download per macOS e Windows.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#18181b;color:#e6e6e8;font:13px/1.5 Inter,-apple-system,"Segoe UI",system-ui,sans-serif}
+a{color:#8fc0ff}a:hover{color:#b9d8ff}
+a:focus-visible,.dl:focus-visible{outline:2px solid #8fc0ff;outline-offset:2px}
+main{max-width:960px;margin:0 auto;padding:48px 24px;display:flex;flex-direction:column;gap:32px}
+.t2{color:#9a9aa0}
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top b{font-size:20px;font-weight:600}
+h1{margin:0;font-size:40px;font-weight:600;line-height:1.15}
+.lead{font-size:16px;max-width:640px}
+.chip{display:inline-block;padding:4px 10px;border-radius:4px;background:#1c2a40;border:1px solid #3d6fb5;color:#8fc0ff;font-size:12px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.sec{background:#2f2f35;border:1px solid #1b1b1f;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.os{flex:1 1 320px;min-width:0}
+.os h2{margin:0;font-size:20px;font-weight:600}
+.dl{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:6px;background:#dcdce0;color:#18181b;font-weight:600;font-size:14px;text-decoration:none;text-align:center}
+.dl:hover{background:#fff;color:#18181b}
+.dl.off{background:#3a3a41;color:#9a9aa0;pointer-events:none}
+.meta{font-size:12px;overflow-wrap:anywhere}
+.lab{font-size:11px;font-weight:600;letter-spacing:.06em;color:#9a9aa0;text-transform:uppercase}
+.warn{border-color:#6b5a22}.warn .lab{color:#e8c15a}
+[hidden]{display:none!important}
+#novita pre{margin-top:8px}
+pre{margin:0;white-space:pre-wrap;font:inherit}
+ul{margin:0;padding-left:18px}
+footer{font-size:12px;border-top:1px solid #2f2f35;padding-top:16px}
+code{font:12px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><b>kMix</b><span class="t2">di KeepLive</span></div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<h1>Scarica kMix</h1>
+<div class="t2 lead">Mixer video per regie live su NDI®. Si scarica, si apre e da lì si aggiorna da solo: quando esce una versione nuova kMix te lo dice, un clic e riparte.</div>
+<div><span class="chip">Canale prova</span> <span class="t2" id="versione" style="margin-left:8px">Lettura della versione…</span></div>
+</div>
+
+<div class="row" id="pacchetti">
+<section class="sec os" data-os="mac">
+<h2>macOS</h2>
+<div id="mac-pulsanti" style="display:flex;flex-direction:column;gap:8px"><span class="dl off">Non ancora disponibile</span></div>
+<div>Apri il file e trascina kMix in Applicazioni. Al primo avvio macOS lo blocca perché non è ancora firmato: vai in Impostazioni › Privacy e sicurezza e premi «Apri comunque».</div>
+</section>
+<section class="sec os" data-os="win">
+<h2>Windows</h2>
+<div id="win-pulsanti" style="display:flex;flex-direction:column;gap:8px"><span class="dl off">Non ancora disponibile</span></div>
+<div>Apri il file: non chiede diritti di amministratore. Se compare «Windows ha protetto il PC», premi «Ulteriori informazioni» e poi «Esegui comunque».</div>
+</section>
+</div>
+
+<section class="sec warn" id="limiti" hidden>
+<div class="lab">Limiti noti di questa versione</div>
+<ul id="limiti-elenco"></ul>
+</section>
+
+<section id="novita" hidden>
+<div class="lab" id="novita-titolo">Novità</div>
+<pre id="note"></pre>
+</section>
+
+<footer class="t2">NDI® is a registered trademark of Vizrt NDI AB. <a href="https://ndi.video">ndi.video</a> · © Arkenù s.n.c.</footer>
+</main>
+<script>
+(function () {
+  "use strict";
+  var NOMI = {
+    "macos-x86_64": { os: "mac", nome: "Mac con processore Intel" },
+    "macos-aarch64": { os: "mac", nome: "Mac con chip Apple (M1 e successivi)" },
+    "windows-x86_64": { os: "win", nome: "Windows a 64 bit" }
+  };
+  function mb(n) { return (n / 1048576).toFixed(1).replace(".", ",") + " MB"; }
+  function el(tag, cls, testo) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (testo != null) e.textContent = testo;
+    return e;
+  }
+  // Mette per primo il sistema di chi guarda.
+  var win = /Windows/i.test(navigator.userAgent);
+  var riga = document.getElementById("pacchetti");
+  if (win) riga.insertBefore(riga.querySelector('[data-os="win"]'), riga.firstChild);
+
+  fetch("canali/prova/manifest.json", { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then(function (m) {
+      var data = String(m.date || "").slice(0, 10).split("-").reverse().join("/");
+      document.getElementById("versione").textContent =
+        "Versione " + m.version + " · build " + m.build + (data ? " · " + data : "");
+      var visti = { mac: false, win: false };
+      Object.keys(m.packages || {}).forEach(function (chiave) {
+        var info = NOMI[chiave], p = m.packages[chiave];
+        if (!info || !p || typeof p.url !== "string" || p.url.indexOf("https://") !== 0) return;
+        var box = document.getElementById(info.os + "-pulsanti");
+        if (!visti[info.os]) { box.textContent = ""; visti[info.os] = true; }
+        var a = el("a", "dl", "Scarica kMix " + m.version + " · " + info.nome);
+        a.href = p.url;
+        box.appendChild(a);
+        var meta = el("div", "t2 meta");
+        meta.appendChild(document.createTextNode(mb(p.size) + (p.min_os ? " · " + p.min_os : "") + " · SHA-256 "));
+        meta.appendChild(el("code", null, p.sha256));
+        box.appendChild(meta);
+      });
+      if (m.limits && m.limits.length) {
+        var ul = document.getElementById("limiti-elenco");
+        m.limits.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+        document.getElementById("limiti").hidden = false;
+      }
+      if (m.notes) {
+        document.getElementById("novita-titolo").textContent = "Novità della " + m.version;
+        document.getElementById("note").textContent = m.notes;
+        document.getElementById("novita").hidden = false;
+      }
+    })
+    .catch(function () {
+      document.getElementById("versione").textContent = "Nessuna versione pubblicata, per ora.";
+    });
+})();
+</script>
+</body>
+</html>
