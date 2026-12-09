@@ -1,20 +1,26 @@
 {
   "channel": "prova",
   "version": "0.23.8",
-  "build": 1315,
-  "date": "2026-12-09T17:33:00+01:00",
-  "notes": "Prima versione di prova installabile di kMix per macOS (Intel).\nDentro ci sono GStreamer e NDI: non serve installare altro.\nL'aggiornamento dall'app non c'è ancora in questa versione: le prossime si scaricano da questa pagina.\nCostruita dal ramo di lavoro del pacchetto macOS (commit be9a6cf), non ancora in main.",
+  "build": 1347,
+  "date": "2026-12-09T18:40:00+01:00",
+  "notes": "Versione di prova per macOS (Intel) e, per la prima volta, per Windows.\nNei pacchetti ci sono GStreamer (Mac) e NDI: non serve installare altro.\nL'aggiornamento dall'app non c'è ancora in questa versione: le prossime si scaricano da questa pagina.\nCostruita dal commit 585c825 di main. Non firmata: al primo avvio macOS chiede «Apri comunque», Windows «Esegui comunque».",
   "limits": [
-    "Stream RTMPS dal pacchetto: non ancora provato, probabilmente non funziona (RTMP e SRT sì).",
-    "Mac con chip Apple: gira solo con Rosetta e non è mai stato provato. La versione nativa è in preparazione.",
-    "Windows: installer in preparazione."
+    "Windows: mai provata su una macchina vera. Mancano uscita su display, registrazione, stream e audio su dispositivo: arrivano con lo sprint dedicato a Windows.",
+    "Mac: stream RTMPS dal pacchetto non ancora provato, probabilmente non funziona (RTMP e SRT sì).",
+    "Mac con chip Apple: gira con Rosetta e non è mai stato provato."
   ],
   "packages": {
     "macos-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.23.8-b1315/kMix-0.23.8-macos-x86_64.dmg",
-      "sha256": "df2975a8031b999938f3bb8090328f4318517e7c81ccc6eee04304a2131fd897",
-      "size": 32653215,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.23.8-b1347/kMix-0.23.8-macos-x86_64.dmg",
+      "sha256": "4bc530e84fdf22d75ed44bf7d72854048b29bc3d4bc82e7d42297d46ba4c2662",
+      "size": 32136898,
       "min_os": "macOS 12 o successivo"
+    },
+    "windows-x86_64": {
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.23.8-b1347/kMix-0.23.8-windows-x64.exe",
+      "sha256": "bbd1523991902eb80e16362e657d596909ea0155dea63759a5aadecc787b65d6",
+      "size": 10926638,
+      "min_os": "Windows 10 o 11, 64 bit"
     }
   }
 }
