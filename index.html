@@ -99,7 +99,8 @@ code{font:12px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
         "Versione " + m.version + " · build " + m.build + (data ? " · " + data : "");
       var visti = { mac: false, win: false };
       Object.keys(m.packages || {}).forEach(function (chiave) {
-        var info = NOMI[chiave], p = m.packages[chiave];
+        // `downloads` (facoltativo) è il file per chi scarica dal sito; `packages` è quello che usa l'app.
+        var info = NOMI[chiave], p = (m.downloads && m.downloads[chiave]) || m.packages[chiave];
         if (!info || !p || typeof p.url !== "string" || p.url.indexOf("https://") !== 0) return;
         var box = document.getElementById(info.os + "-pulsanti");
         if (!visti[info.os]) { box.textContent = ""; visti[info.os] = true; }
