@@ -1,33 +1,33 @@
 {
   "channel": "prova",
-  "version": "0.23.8",
-  "build": 1361,
-  "date": "2026-12-09T19:50:00+01:00",
-  "notes": "Aggiornamento dall'app: da questa versione kMix controlla da solo le versioni nuove e le installa da Impostazioni › Aggiornamenti.\nWindows: non si apre più la finestra di terminale, kMix ha la sua icona, l'installer non chiede più la cartella.\nCostruita dal commit c000e78 di main. Non firmata: al primo avvio macOS chiede «Apri comunque», Windows «Esegui comunque».",
+  "version": "0.39.4",
+  "build": 1471,
+  "date": "2026-12-10T10:55:00+01:00",
+  "notes": "Versione allineata a main del 10 dicembre: 4K stabile, controllo camere VISCA, camere virtuali, salvataggio dei progetti con copia della versione precedente, riavvio del motore senza bloccare la finestra.\nMac: il pacchetto ora contiene il modulo TLS per lo stream RTMPS.\nWindows: niente finestra di terminale, icona di kMix, installer senza scelta della cartella.\nCostruita dal commit 6156110 di main. Non firmata: al primo avvio macOS chiede «Apri comunque», Windows «Esegui comunque».",
   "limits": [
     "Windows: mancano uscita su display, registrazione, stream e audio su dispositivo: arrivano con lo sprint dedicato a Windows.",
-    "Mac: stream RTMPS dal pacchetto non ancora provato, probabilmente non funziona (RTMP e SRT sì).",
+    "Mac: stream RTMPS dal pacchetto verificato solo in laboratorio, non ancora verso un servizio vero.",
     "Mac con chip Apple: gira con Rosetta e non è mai stato provato."
   ],
   "packages": {
     "macos-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.23.8-b1361/kMix-0.23.8-macos-x86_64.zip",
-      "sha256": "0e9bddf3ee11449738fd7b8ad2d025154cd9ae61704fa5e67be4f911a513058f",
-      "size": 27855321,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.4-b1471/kMix-0.39.4-macos-x86_64.zip",
+      "sha256": "a1c528bfd9cd135d067bffb4a842423bc749f8a90647fa4a4a8f4c1ff9f66799",
+      "size": 28377710,
       "min_os": "macOS 12 o successivo"
     },
     "windows-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.23.8-b1361/kMix-0.23.8-windows-x64.exe",
-      "sha256": "13a5804c2bb94a6c1e04b06f23945e2d8c2ffed6810f7fee7de248e49017c3a8",
-      "size": 11241170,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.4-b1471/kMix-0.39.4-windows-x64.exe",
+      "sha256": "6f52019d8d826a074b7af66ae3f16a5935b2db503b2d521b82ab235786722ca7",
+      "size": 11477634,
       "min_os": "Windows 10 o 11, 64 bit"
     }
   },
   "downloads": {
     "macos-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.23.8-b1361/kMix-0.23.8-macos-x86_64.dmg",
-      "sha256": "32db503bc2eb12c94a8cdba29399242791bc36ee22c112176efea6e28e5ebb6c",
-      "size": 32691484,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.4-b1471/kMix-0.39.4-macos-x86_64.dmg",
+      "sha256": "b9adb802ebe95d435506f9bd254aecebb3be8600ada93a526f8b6902c082dace",
+      "size": 33281540,
       "min_os": "macOS 12 o successivo"
     }
   }
