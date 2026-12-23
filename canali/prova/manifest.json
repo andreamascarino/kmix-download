@@ -1,33 +1,35 @@
 {
   "channel": "prova",
-  "version": "0.39.4",
-  "build": 1471,
-  "date": "2026-12-10T10:55:00+01:00",
-  "notes": "Versione allineata a main del 10 dicembre: 4K stabile, controllo camere VISCA, camere virtuali, salvataggio dei progetti con copia della versione precedente, riavvio del motore senza bloccare la finestra.\nMac: il pacchetto ora contiene il modulo TLS per lo stream RTMPS.\nWindows: niente finestra di terminale, icona di kMix, installer senza scelta della cartella.\nCostruita dal commit 6156110 di main. Non firmata: al primo avvio macOS chiede «Apri comunque», Windows «Esegui comunque».",
+  "version": "0.39.35",
+  "build": 2135,
+  "date": "2026-12-23T22:58:00+01:00",
+  "notes": "Video e immagini come input, con playlist. Transizioni stinger.\nLivelli su ogni input, input senza tetto fisso, formato proprio per ogni mix.\nAudio: equalizzatore con preset, compressore, livello automatico, ritardo per input, loudness e limiter sui bus, ingresso da una scheda del computer.\nPTZ via NDI. Cartelle predefinite del progetto per registrazioni e filmati.\nWindows: per la prima volta registrazione, stream, video e immagini, uscita su monitor e audio delle schede. GStreamer è incluso nell'installer.\nCostruita dal commit 23f914e di main. Non firmata: al primo avvio macOS chiede «Apri comunque», Windows «Esegui comunque».",
   "limits": [
-    "Windows: mancano uscita su display, registrazione, stream e audio su dispositivo: arrivano con lo sprint dedicato a Windows.",
-    "Mac: stream RTMPS dal pacchetto verificato solo in laboratorio, non ancora verso un servizio vero.",
+    "Windows è in prova: non usarla in onda su un evento. Provata su un solo portatile (Core i7, RTX 2070).",
+    "Windows: mancano il browser come input e ASIO. Dante Virtual Soundcard e l'ingresso da scheda non sono ancora verificati.",
+    "Windows: secondo monitor, altre schede video e PC di regia non sono provati; all'accensione di un'uscita su monitor possono saltare 1 o 2 frame. Driver NVIDIA consigliato: 621.47 o più recente.",
+    "Stream RTMP e RTMPS non ancora provati verso un servizio vero.",
     "Mac con chip Apple: gira con Rosetta e non è mai stato provato."
   ],
   "packages": {
     "macos-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.4-b1471/kMix-0.39.4-macos-x86_64.zip",
-      "sha256": "a1c528bfd9cd135d067bffb4a842423bc749f8a90647fa4a4a8f4c1ff9f66799",
-      "size": 28377710,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.35-b2135/kMix-0.39.35-macos-x86_64.zip",
+      "sha256": "4153c208c1728d1c57a96f4434aee3465c6928f086e005e61a2197f70d191607",
+      "size": 31537286,
       "min_os": "macOS 12 o successivo"
     },
     "windows-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.4-b1471/kMix-0.39.4-windows-x64.exe",
-      "sha256": "6f52019d8d826a074b7af66ae3f16a5935b2db503b2d521b82ab235786722ca7",
-      "size": 11477634,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.35-b2135/kMix-0.39.35-windows-x64.exe",
+      "sha256": "5f9aefde493aaee12a967732ea70c2d34eb9235642c698caa24c009ae538b8fb",
+      "size": 28309146,
       "min_os": "Windows 10 o 11, 64 bit"
     }
   },
   "downloads": {
     "macos-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.4-b1471/kMix-0.39.4-macos-x86_64.dmg",
-      "sha256": "b9adb802ebe95d435506f9bd254aecebb3be8600ada93a526f8b6902c082dace",
-      "size": 33281540,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.35-b2135/kMix-0.39.35-macos-x86_64.dmg",
+      "sha256": "3b09030ab143256e609b987cc42d3ff0b9bc6ee395d24f95af8aa6434758ef6e",
+      "size": 36615301,
       "min_os": "macOS 12 o successivo"
     }
   }
