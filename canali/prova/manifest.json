@@ -1,35 +1,39 @@
 {
   "channel": "prova",
-  "version": "0.39.35",
-  "build": 2135,
-  "date": "2026-12-23T22:58:00+01:00",
-  "notes": "Video e immagini come input, con playlist. Transizioni stinger.\nLivelli su ogni input, input senza tetto fisso, formato proprio per ogni mix.\nAudio: equalizzatore con preset, compressore, livello automatico, ritardo per input, loudness e limiter sui bus, ingresso da una scheda del computer.\nPTZ via NDI. Cartelle predefinite del progetto per registrazioni e filmati.\nWindows: per la prima volta registrazione, stream, video e immagini, uscita su monitor e audio delle schede. GStreamer è incluso nell'installer.\nCostruita dal commit 23f914e di main. Non firmata: al primo avvio macOS chiede «Apri comunque», Windows «Esegui comunque».",
+  "version": "0.39.40",
+  "build": 2327,
+  "date": "2026-12-26T11:59:33+01:00",
+  "notes": "Input browser: una pagina web in onda con la sua trasparenza e il suo audio, con clic e scrittura nella pagina. Su Mac e su Windows.\n«Ingrandisci» su ogni input.\nTimer per il gobbo, con multiviewer «Gobbo» e trigger.\nStinger lunghi, fino a 72 secondi.\nkMix si apre e si chiude molto più in fretta. Le registrazioni sono pronte subito dopo lo stop.\nI video in program partono sempre; scala dell'interfaccia; finestre spostabili; controlli audio più completi.\nCorrezioni: collegamenti nella pagina del browser, «OVL» sempre visibile sull'input assegnato a un overlay, niente meter sugli input senza audio, Invio preme l'OK del dialogo aperto.\nCostruita dal commit e22d060 di main. Non firmata: al primo avvio macOS chiede «Apri comunque», Windows «Esegui comunque».",
   "limits": [
     "Windows è in prova: non usarla in onda su un evento. Provata su un solo portatile (Core i7, RTX 2070).",
-    "Windows: mancano il browser come input e ASIO. Dante Virtual Soundcard e l'ingresso da scheda non sono ancora verificati.",
-    "Windows: secondo monitor, altre schede video e PC di regia non sono provati; all'accensione di un'uscita su monitor possono saltare 1 o 2 frame. Driver NVIDIA consigliato: 621.47 o più recente.",
-    "Stream RTMP e RTMPS non ancora provati verso un servizio vero.",
+    "Windows: l'input browser è provato solo nel motore, non nella finestra di kMix.",
+    "Windows: manca ASIO. Dante Virtual Soundcard e l'ingresso da scheda non sono ancora verificati.",
+    "Windows: secondo monitor, altre schede video e PC di regia non sono provati. Driver NVIDIA consigliato: 621.47 o più recente.",
+    "Stinger lunghi: provati nel motore su Mac, non ancora a mano né su Windows. La prima preparazione di un clip lungo può richiedere alcuni minuti.",
+    "Registrazioni: il nuovo modo di chiudere il file non è ancora provato a mano né togliendo la corrente.",
+    "Stream RTMPS non ancora provato verso un servizio vero.",
+    "Un progetto con un timer non si apre nelle versioni precedenti alla 0.39.39.",
     "Mac con chip Apple: gira con Rosetta e non è mai stato provato."
   ],
   "packages": {
     "macos-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.35-b2135/kMix-0.39.35-macos-x86_64.zip",
-      "sha256": "4153c208c1728d1c57a96f4434aee3465c6928f086e005e61a2197f70d191607",
-      "size": 31537286,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.40-b2327/kMix-0.39.40-macos-x86_64.zip",
+      "sha256": "2912f2e7785a61c870e45738fe6df825e3b93fea041568e4eca6de8537794c73",
+      "size": 178606242,
       "min_os": "macOS 12 o successivo"
     },
     "windows-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.35-b2135/kMix-0.39.35-windows-x64.exe",
-      "sha256": "5f9aefde493aaee12a967732ea70c2d34eb9235642c698caa24c009ae538b8fb",
-      "size": 28309146,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.40-b2327/kMix-0.39.40-windows-x64.exe",
+      "sha256": "9bfaefd85fda174edbc410817e9184e9fa4dd0e4bcfa2332fab6bdcf415fa579",
+      "size": 158591649,
       "min_os": "Windows 10 o 11, 64 bit"
     }
   },
   "downloads": {
     "macos-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.35-b2135/kMix-0.39.35-macos-x86_64.dmg",
-      "sha256": "3b09030ab143256e609b987cc42d3ff0b9bc6ee395d24f95af8aa6434758ef6e",
-      "size": 36615301,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.40-b2327/kMix-0.39.40-macos-x86_64.dmg",
+      "sha256": "cc14483952c7dc10c006bcd234c0f06733c998b0384685c5837432145696cf63",
+      "size": 195711133,
       "min_os": "macOS 12 o successivo"
     }
   }
