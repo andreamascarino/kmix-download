@@ -80,6 +80,14 @@ code{font:12px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
     "macos-aarch64": { os: "mac", nome: "Mac con chip Apple (M1 e successivi)" },
     "windows-x86_64": { os: "win", nome: "Windows a 64 bit" }
   };
+  // Versione Mac già pronta ma non ancora nel manifest (l'app non la propone): sparisce da sola quando
+  // il manifest arriva a questo build.
+  var ANTICIPO = {
+    version: "0.39.42", build: 2418, size: 196621854,
+    url: "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.42-b2418/kMix-0.39.42-macos-x86_64.dmg",
+    sha256: "d5e9292e1c70708c917d6d8e987669ffa46d514999154875050d88c7e4d3be9d",
+    min_os: "macOS 11 o successivo (input browser da macOS 13). Su macOS 11 non è ancora stata provata"
+  };
   function mb(n) { return (n / 1048576).toFixed(1).replace(".", ",") + " MB"; }
   function el(tag, cls, testo) {
     var e = document.createElement(tag);
@@ -113,6 +121,16 @@ code{font:12px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
         meta.appendChild(el("code", null, p.sha256));
         box.appendChild(meta);
       });
+      if (m.build < ANTICIPO.build) {
+        var mac = document.getElementById("mac-pulsanti");
+        var info2 = el("div", "t2 meta");
+        info2.appendChild(document.createTextNode("Versione nuova · " + mb(ANTICIPO.size) + " · " + ANTICIPO.min_os + " · SHA-256 "));
+        info2.appendChild(el("code", null, ANTICIPO.sha256));
+        mac.insertBefore(info2, mac.firstChild);
+        var nuovo = el("a", "dl", "Scarica kMix " + ANTICIPO.version + " · Mac con processore Intel");
+        nuovo.href = ANTICIPO.url;
+        mac.insertBefore(nuovo, info2);
+      }
       if (m.limits && m.limits.length) {
         var ul = document.getElementById("limiti-elenco");
         m.limits.forEach(function (t) { ul.appendChild(el("li", null, t)); });
