@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>kMix · taratura</title>
+<meta name="claude:search" content="Pagina per il cellulare che fa lampi a tutto schermo e bip per misurare di quanto l'audio del mixer va ritardato rispetto alle immagini di una camera. Si preme Comincia, si tiene il telefono davanti alla camera e vicino a un microfono per 36 secondi. Sfondo scuro, un solo tasto blu.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18181b">
+<!-- Indirizzo del servizio di scambio (wss://…). Vuoto: il modo «Con kMix» non si vede. -->
+<meta name="servizio-taratura" content="">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-180.png">
+<style>
+:root{color-scheme:dark;--bg:#18181b;--panel:#26262b;--line:#45454d;--ink:#e6e6e8;--soft:#a9a9b0;--accent:#2f7fe0;--focus:#5a9ff0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Inter,system-ui,-apple-system,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+section{min-height:100vh;min-height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;gap:20px;
+padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+h1{font-size:32px;line-height:1.1;font-weight:600;margin:0;text-wrap:balance}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+li{padding:13px 0;border-bottom:1px solid var(--line)}
+li b{display:block;font-weight:600}
+li span,.soft{color:var(--soft);font-size:15px}
+.push{margin-top:auto}
+button{font:inherit;font-weight:600;min-height:56px;width:100%;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button:disabled{opacity:.5}
+button.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+label{display:block;margin-bottom:8px;font-weight:600}
+input{font:inherit;font-size:32px;font-variant-numeric:tabular-nums;letter-spacing:.3em;text-align:center;width:100%;min-height:64px;margin-bottom:20px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+#value{font-size:64px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-direction:column;gap:12px}
+summary{min-height:44px;display:flex;align-items:center;color:var(--soft);font-size:15px;cursor:pointer}
+svg{display:block;width:100%;height:auto}
+#run{position:fixed;inset:0;max-width:none;background:#000;color:#6b6b72;align-items:center;justify-content:center;text-align:center;user-select:none;-webkit-user-select:none}
+#run.lit{background:#fff;color:#c9c9cf}
+#count{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+#stop{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:140px;min-height:48px;background:transparent;border-color:currentColor;color:inherit}
+</style>
+</head>
+<body>
+<section id="home">
+<h1>Metti a tempo l’audio del mixer</h1>
+<svg viewBox="0 0 440 150" role="img" aria-label="Il telefono sta fra la camera, che ne vede i lampi, e un microfono del mixer, che ne sente i bip">
+<rect width="440" height="150" rx="8" fill="#26262b"/>
+<g fill="none" stroke="#a9a9b0" stroke-width="3" stroke-linejoin="round">
+<rect x="34" y="52" width="66" height="42" rx="5"/><path d="M100 64l22-10v38l-22-10"/>
+<rect x="350" y="40" width="26" height="46" rx="13"/><path d="M340 70a23 23 0 0 0 46 0M363 93v14M350 107h26"/></g>
+<path d="M188 40L132 60v26l56 22z" fill="#fff" opacity=".22"/>
+<rect x="188" y="26" width="58" height="96" rx="9" fill="#fff" stroke="#6a6a74" stroke-width="4"/>
+<g fill="none" stroke="#5a9ff0" stroke-width="4" stroke-linecap="round"><path d="M264 58q12 16 0 32M282 48q20 26 0 52M300 38q28 36 0 72"/></g>
+<g fill="#a9a9b0" font-size="13" text-anchor="middle" font-family="Inter,system-ui,sans-serif"><text x="78" y="134">camera</text><text x="363" y="134">microfono</text></g>
+</svg>
+<ul>
+<li><b>Volume al massimo, silenzioso spento</b><span>Niente cuffie né casse Bluetooth: sfaserebbero i bip.</span></li>
+<li><b>Luminosità al massimo</b><span>Lo schermo va verso la camera di riferimento, a un metro o due.</span></li>
+<li><b>Vicino a un microfono del mixer</b><span>Entro un metro, con quel canale aperto in kMix.</span></li>
+</ul>
+<p id="error" role="alert" hidden></p>
+<div class="push">
+<div class="stack">
+<button id="start">Comincia</button>
+<button id="with-kmix" class="ghost" hidden>Con kMix</button>
+</div>
+<p class="soft" style="margin-top:12px">Dura 36 secondi. Lo schermo lampeggia due volte al secondo: chi soffre di epilessia fotosensibile non lo guardi.</p>
+</div>
+</section>
+
+<section id="kmix" hidden>
+<h1 id="kmix-title">Con kMix</h1>
+<p id="value" hidden></p>
+<p id="status" role="status"></p>
+<p id="note" class="soft" hidden></p>
+<p id="kmix-error" role="alert" hidden></p>
+<div class="push stack">
+<form id="link-form" novalidate>
+<label for="code">Codice di sei cifre mostrato da kMix</label>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" enterkeyhint="go">
+<button id="connect">Collega</button>
+</form>
+<button id="go" hidden>Comincia</button>
+<button id="back" class="ghost">Indietro</button>
+<p class="soft">La misura dura 36 secondi. Lo schermo lampeggia due volte al secondo: chi soffre di epilessia fotosensibile non lo guardi.</p>
+</div>
+</section>
+
+<section id="run" hidden>
+<div id="count" aria-live="off"></div>
+<button id="stop">Ferma</button>
+</section>
+
+<section id="done" hidden>
+<h1 id="title">Fatto</h1>
+<p id="what"></p>
+<details><summary>Dati tecnici di questo telefono</summary><p id="tech" class="soft"></p></details>
+<div class="push"><button id="again">Ricomincia</button></div>
+</section>
+
+<script>
+{
+// Sequenza: gli stessi numeri di crates/kmix-taratura/src/sequence.rs (un test li confronta).
+const STARTS_MS = [0, 575, 1218, 1927, 2607, 3265, 3814, 4477, 5029, 5513, 5967, 6471, 7057, 7684, 8400, 9102, 9590, 10013, 10702, 11267];
+const CYCLE_MS = 12007;
+const FLASH_MS = 120;
+const BEEP_MS = 30;
+const BEEP_FROM_HZ = 1500;
+const BEEP_TO_HZ = 4000;
+const CYCLES = 3;
+const LEAD_S = 3;
+
+const $ = id => document.getElementById(id);
+const show = id => { for (const s of ['home', 'kmix', 'run', 'done']) $(s).hidden = s !== id; };
+let ctx, source, raf = 0, lock, startAt = 0, period = 1000 / 60, clocks = [], frames = [], used = '';
+// Modo «Con kMix»: `link` è il collegamento in corso (null nel modo senza collegamento).
+let link = null, announce = false;
+
+/** Un giro di bip come campioni: i bip sono esatti fra loro, qualunque cosa faccia la pagina. */
+function cycleBuffer(rate) {
+  const buffer = ctx.createBuffer(1, Math.round(CYCLE_MS / 1000 * rate), rate);
+  const x = buffer.getChannelData(0);
+  const len = BEEP_MS / 1000, slope = (BEEP_TO_HZ - BEEP_FROM_HZ) / len;
+  for (const s of STARTS_MS) {
+    const first = Math.ceil(s / 1000 * rate);
+    for (let i = first; i / rate - s / 1000 < len; i++) {
+      const t = i / rate - s / 1000;
+      x[i] = 0.9 * (0.5 - 0.5 * Math.cos(2 * Math.PI * t / len)) * Math.sin(2 * Math.PI * (BEEP_FROM_HZ * t + 0.5 * slope * t * t));
+    }
+  }
+  return buffer;
+}
+
+const middle = v => v.slice().sort((a, b) => a - b)[v.length >> 1];
+
+/** Secondi di audio che si SENTONO all'istante `ms` dell'orologio della pagina. */
+function heardAt(ms) {
+  let clock;
+  const o = ctx.getOutputTimestamp?.();
+  if (o && o.performanceTime > 0 && o.contextTime > 0) {
+    clock = o.contextTime - o.performanceTime / 1000;
+    used = 'istante di uscita';
+  } else {
+    clock = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0) - performance.now() / 1000;
+    used = ctx.outputLatency ? 'latenza di uscita' : 'latenza di base';
+  }
+  // Il valore del browser balla di qualche ms: mediana dell'ultimo secondo.
+  clocks.push(clock);
+  if (clocks.length > 61) clocks.shift();
+  return middle(clocks) + ms / 1000;
+}
+
+function frame(ts) {
+  raf = requestAnimationFrame(frame);
+  frames.push(ts);
+  if (frames.length > 61) frames.shift();
+  if (frames.length > 10) period = middle(frames.slice(1).map((v, i) => v - frames[i]));
+  // Ciò che si disegna ora va sullo schermo al rinfresco dopo; si accende al rinfresco più vicino.
+  const t = (heardAt(ts + period) - startAt) * 1000 + period / 2;
+  const cycle = Math.floor(t / CYCLE_MS), at = t - cycle * CYCLE_MS;
+  const k = STARTS_MS.findLastIndex(s => s <= at);
+  const lit = t >= 0 && at - STARTS_MS[Math.max(k, 0)] < FLASH_MS;
+  if (cycle >= CYCLES) return finish('completata');
+  // A un secondo dal primo lampo l'orologio si è assestato: kMix sa quando arriverà.
+  if (announce && t >= -1000) {
+    announce = false;
+    const latency = ctx.outputLatency || ctx.baseLatency;
+    post({ tipo: 'inizio', primo_ms: (startAt - middle(clocks)) * 1000, latenza_audio_ms: latency ? latency * 1000 : null });
+  }
+  $('run').classList.toggle('lit', lit);
+  const text = t < 0 ? `Punta lo schermo alla camera: ${Math.ceil(-t / 1000)}` : `${cycle * STARTS_MS.length + k + 1} di ${CYCLES * STARTS_MS.length}`;
+  if ($('count').textContent !== text) $('count').textContent = text;
+}
+
+// Va chiamata dentro un tocco: su iPhone l'audio si sblocca solo così.
+function unlock() {
+  // Su iPhone il tasto del silenzioso zittisce la pagina, se non si dichiara che suona.
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  const silence = ctx.createBufferSource();
+  silence.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+  silence.connect(ctx.destination);
+  silence.start();
+  return ctx.resume();
+}
+
+function keepAwake() {
+  if (lock && !lock.released) return;
+  navigator.wakeLock?.request('screen').then(l => { if (ctx) lock = l; else l.release(); }).catch(() => {});
+}
+
+function release() {
+  ctx?.close();
+  ctx = null;
+  lock?.release();
+  lock = null;
+}
+
+/** Programma i bip e passa allo schermo dei lampi. */
+function play() {
+  source = ctx.createBufferSource();
+  source.buffer = cycleBuffer(ctx.sampleRate);
+  source.loop = true;
+  source.connect(ctx.destination);
+  startAt = ctx.currentTime + LEAD_S;
+  source.start(startAt);
+  source.stop(startAt + CYCLES * CYCLE_MS / 1000);
+  clocks = [];
+  frames = [];
+  announce = !!link;
+  $('count').textContent = '';
+  show('run');
+  $('stop').focus({ preventScroll: true });
+  keepAwake();
+  raf = requestAnimationFrame(frame);
+}
+
+const audioError = e => `Il telefono non fa partire l'audio: chiudi e riapri la pagina, poi riprova. (${e.message || e})`;
+const fullscreen = () => document.documentElement.requestFullscreen?.().catch(() => {});
+
+async function begin() {
+  $('error').hidden = true;
+  $('start').disabled = $('again').disabled = true;
+  try {
+    await unlock();
+    play();
+    fullscreen();
+  } catch (e) {
+    show('home');
+    $('error').textContent = audioError(e);
+    $('error').hidden = false;
+    release();
+  } finally {
+    $('start').disabled = $('again').disabled = false;
+  }
+}
+
+/** Spegne lampi e bip. `false` se non stava andando nulla. */
+function halt() {
+  if (!source) return false;
+  cancelAnimationFrame(raf);
+  $('run').classList.remove('lit');
+  try { source.stop(); } catch { /* già finito */ }
+  source = null;
+  announce = false;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  return true;
+}
+
+/** `reason`: 'completata', 'fermata', 'nascosta' o 'kmix' (lo ha chiesto kMix). */
+function finish(reason) {
+  if (!halt()) return;
+  if (link) return linkedEnd(reason);
+  const whole = reason === 'completata';
+  const latency = ctx.outputLatency ?? ctx.baseLatency;
+  $('tech').textContent = `Schermo ${(1000 / period).toFixed(0)} Hz · audio ${ctx.sampleRate} Hz · ritardo dichiarato ${latency == null ? 'non disponibile' : (latency * 1000).toFixed(0) + ' ms'} · orologio: ${used || 'non letto'}`;
+  release();
+  $('title').textContent = whole ? 'Fatto' : 'Fermato';
+  $('what').textContent = whole ? 'Lampi e bip sono finiti. Ora puoi fermare la registrazione in kMix.' : 'I lampi non sono finiti: per una misura buona ricomincia e lascia andare tutti i 36 secondi.';
+  show('done');
+  $('again').focus({ preventScroll: true });
+}
+
+// --- Con kMix ---
+
+const SERVICE = (document.querySelector('meta[name="servizio-taratura"]')?.content || '')
+  .trim().replace(/^http/, 'ws').replace(/\/+$/, '');
+const CONNECT_MS = 15000;
+const READY = 'Inquadra questo schermo con la camera, poi si parte da kMix o da qui.';
+// Senza un motivo dal servizio non si è arrivati fin lì: rete o servizio.
+const REFUSED = 'Collegamento non riuscito. Controlla la rete del telefono e riprova.';
+const DROPPED = 'Collegamento caduto. Chiedi un codice nuovo a kMix e ricollega.';
+const CLOSED = {
+  codice_non_valido: 'Codice non valido, scaduto o già usato. Controlla quello che mostra kMix, o chiedine uno nuovo.',
+  troppi_tentativi: 'Troppi tentativi sbagliati. Aspetta 10 minuti e riprova.',
+  rifiutato: 'Richiesta rifiutata su kMix. Se è stato uno sbaglio, tocca di nuovo Collega.',
+  scaduto: 'Codice o collegamento scaduto. Chiedi un codice nuovo a kMix.',
+  troppi_rifiuti: 'Troppi rifiuti: chiedi un codice nuovo a kMix.',
+  troppi_ritiri: 'Troppi tentativi con questo codice: chiedine uno nuovo a kMix.',
+  troppi_messaggi: 'Collegamento chiuso per troppi messaggi. Chiedi un codice nuovo a kMix.',
+  messaggio_non_valido: 'Collegamento chiuso: la pagina e kMix non si sono capiti. Ricarica la pagina e controlla che kMix sia aggiornato.',
+};
+const RELIABILITY = { alta: 'alta', media: 'media', bassa: 'bassa: conviene ripetere la misura' };
+
+/** Lo stato della schermata «Con kMix»: ciò che non è indicato sparisce. */
+function screen({ title = 'Con kMix', status = '', value = '', note = '', error = '', form = false, go = '', back = 'Scollega' }) {
+  $('kmix-title').textContent = title;
+  for (const [id, text] of [['status', status], ['value', value], ['note', note], ['kmix-error', error]]) {
+    $(id).textContent = text;
+    $(id).hidden = !text;
+  }
+  $('link-form').hidden = !form;
+  $('go').hidden = !go;
+  $('go').textContent = go;
+  $('back').textContent = back;
+  show('kmix');
+}
+
+const post = message => { if (link?.ws.readyState === WebSocket.OPEN) link.ws.send(JSON.stringify(message)); };
+
+function drop() {
+  if (!link) return;
+  const { ws, timer } = link;
+  link = null;
+  clearTimeout(timer);
+  ws.onmessage = ws.onclose = null;
+  ws.close(1000);
+}
+
+/** Collegamento finito male: si torna al codice. Un risultato già arrivato resta a schermo. */
+function lost(error) {
+  const shown = link?.result;
+  halt();
+  drop();
+  release();
+  if (shown) return showResult(shown, 'kMix ha chiuso il collegamento.', false);
+  screen({ error, form: true, back: 'Indietro' });
+}
+
+function connect(event) {
+  event.preventDefault();
+  const code = $('code').value;
+  if (!/^[0-9]{6}$/.test(code)) return screen({ error: 'Il codice è di sei cifre.', form: true, back: 'Indietro' });
+  $('code').blur();
+  drop();
+  release();
+  try {
+    unlock().catch(() => {});
+    keepAwake();
+  } catch (e) {
+    return screen({ error: audioError(e), form: true, back: 'Indietro' });
+  }
+  let ws;
+  try { ws = new WebSocket(`${SERVICE}/telefono?codice=${code}`); } catch { return lost(REFUSED); }
+  link = { ws, paired: false, waiting: false, starting: false, result: null, timer: setTimeout(() => lost(REFUSED), CONNECT_MS) };
+  ws.onmessage = receive;
+  // `error` è sempre seguito da `close`.
+  ws.onclose = () => lost(link.paired || link.waiting ? DROPPED : REFUSED);
+  screen({ status: 'Collegamento…', back: 'Annulla' });
+}
+
+function receive(event) {
+  const received = performance.now();
+  let m;
+  try { m = JSON.parse(event.data); } catch { return; }
+  switch (m?.tipo) {
+    case 'ping':
+      return post({ tipo: 'pong', n: m.n, ricevuto_ms: received, inviato_ms: performance.now() });
+    case 'attesa':
+      clearTimeout(link.timer);
+      link.waiting = true;
+      return screen({ status: 'Attendi la conferma su kMix.', back: 'Annulla' });
+    case 'abbinato':
+      link.paired = true;
+      return screen({ status: READY, go: 'Comincia' });
+    case 'inizio':
+      return startLinked();
+    case 'fine':
+      return finish('kmix');
+    case 'risultato':
+      if (!link.paired) return;
+      if (m.affidabilita !== 'nessuna' && (!Number.isFinite(m.ritardo_ms) || !Object.hasOwn(RELIABILITY, m.affidabilita))) return;
+      link.result = m;
+      if (!source) showResult(m);
+      return;
+    case 'chiuso':
+      return lost(CLOSED[m.motivo] ?? DROPPED);
+    case 'altro_uscito':
+      return lost(DROPPED);
+  }
+}
+
+async function startLinked() {
+  const mine = link;
+  if (!mine?.paired || mine.starting || source) return;
+  mine.starting = true;
+  mine.result = null;
+  try {
+    // Senza un tocco, un audio interrotto può non ripartire mai: si aspetta un secondo.
+    await Promise.race([ctx.resume(), new Promise(done => setTimeout(done, 1000))]);
+    if (link !== mine) return;
+    if (document.hidden) return post({ tipo: 'fine', motivo: 'nascosta' });
+    if (ctx.state !== 'running') return screen({ status: 'Tocca Comincia per far partire lampi e bip.', go: 'Comincia' });
+    play();
+  } catch (e) {
+    if (link === mine) screen({ error: audioError(e), go: 'Comincia' });
+  } finally {
+    mine.starting = false;
+  }
+}
+
+function linkedEnd(reason) {
+  if (reason !== 'kmix') post({ tipo: 'fine', motivo: reason });
+  if (link.result) return showResult(link.result);
+  const status = {
+    completata: 'Lampi e bip sono finiti. Attendo il risultato da kMix.',
+    fermata: 'Fermato. Per una misura buona servono tutti i 36 secondi.',
+    nascosta: 'Fermato: la pagina è uscita di vista. Per una misura buona lasciala aperta per tutti i 36 secondi.',
+    kmix: 'kMix ha fermato la prova.',
+  }[reason];
+  screen({ status, go: 'Ricomincia' });
+}
+
+function showResult(m, note, linked = true) {
+  const failed = m.affidabilita === 'nessuna';
+  screen({
+    title: failed ? 'Misura non riuscita' : 'Ritardo misurato',
+    value: failed ? '' : `${Math.round(m.ritardo_ms)} ms`,
+    status: failed ? 'Il motivo è scritto su kMix.' : `Affidabilità ${RELIABILITY[m.affidabilita]}.`,
+    note,
+    go: linked ? 'Ricomincia' : '',
+    back: linked ? 'Scollega' : 'Indietro',
+  });
+}
+
+if (SERVICE) $('with-kmix').hidden = false;
+$('with-kmix').onclick = () => {
+  screen({ form: true, back: 'Indietro' });
+  $('code').focus();
+};
+$('code').oninput = () => { $('code').value = $('code').value.replace(/\D/g, '').slice(0, 6); };
+$('link-form').onsubmit = connect;
+$('go').onclick = () => {
+  ctx.resume().catch(() => {});
+  fullscreen();
+  startLinked();
+};
+$('back').onclick = () => {
+  drop();
+  release();
+  $('error').hidden = true;
+  show('home');
+};
+
+$('start').onclick = begin;
+$('again').onclick = begin;
+$('stop').onclick = () => finish('fermata');
+// Se si cambia app o si blocca il telefono i lampi si fermano e i bip no: meglio chiudere.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) finish('nascosta');
+  // Il blocco dello schermo si perde quando la pagina esce di vista.
+  else if (link) keepAwake();
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
