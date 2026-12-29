@@ -113,14 +113,16 @@ code{font:12px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
         meta.appendChild(el("code", null, p.sha256));
         box.appendChild(meta);
       });
-      if (m.limits && m.limits.length) {
+      // kMix mostra `limits` e `notes`, corti; qui valgono gli elenchi completi, se ci sono.
+      var limiti = m.limits_full || m.limits, note = m.notes_full || m.notes;
+      if (limiti && limiti.length) {
         var ul = document.getElementById("limiti-elenco");
-        m.limits.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+        limiti.forEach(function (t) { ul.appendChild(el("li", null, t)); });
         document.getElementById("limiti").hidden = false;
       }
-      if (m.notes) {
+      if (note) {
         document.getElementById("novita-titolo").textContent = "Novità della " + m.version;
-        document.getElementById("note").textContent = m.notes;
+        document.getElementById("note").textContent = note;
         document.getElementById("novita").hidden = false;
       }
     })
