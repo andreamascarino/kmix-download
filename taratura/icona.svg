@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Icona di kMix: solo i token di kmix-ds (crates/kmix-ds/src/color.rs), niente testo.
+     Fondo BG_0/BG_1, due tile come la regia (preview verde, program rosso), barra di transizione
+     in ACCENT con il cursore, quadratino overlay arancio. Quadrato 1024, angoli ARROTONDATI
+     disegnati qui (macOS non maschera le .icns). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1a1d"/>   <!-- BG_1 -->
+      <stop offset="1" stop-color="#121214"/>   <!-- BG_0 -->
+    </linearGradient>
+  </defs>
+  <!-- Margine di 100 px attorno alla forma, come le icone di sistema. -->
+  <rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="url(#fondo)"
+        stroke="#3a3a40" stroke-width="6"/>               <!-- BORDER_STRONG -->
+  <!-- Preview (TALLY_PVW) -->
+  <rect x="190" y="215" width="316" height="238" rx="14" fill="#232327"
+        stroke="#2fa35a" stroke-width="22"/>               <!-- BG_2, TALLY_PVW -->
+  <!-- Program (TALLY_PGM) -->
+  <rect x="518" y="215" width="316" height="238" rx="14" fill="#232327"
+        stroke="#d9342b" stroke-width="22"/>               <!-- BG_2, TALLY_PGM -->
+  <!-- Linee di segnale dentro le tile (TEXT_3) -->
+  <rect x="244" y="395" width="208" height="14" rx="4" fill="#6b6b72"/>
+  <rect x="572" y="395" width="208" height="14" rx="4" fill="#6b6b72"/>
+  <!-- Barra di transizione -->
+  <rect x="190" y="560" width="644" height="46" rx="8" fill="#2e2e33"/>   <!-- BORDER -->
+  <rect x="190" y="560" width="400" height="46" rx="8" fill="#2f7fe0"/>   <!-- ACCENT -->
+  <rect x="566" y="528" width="48" height="110" rx="10" fill="#e6e6e8"/>  <!-- TEXT_1 -->
+  <!-- Fila di tasti: tre neutri e uno overlay (TALLY_OVL) -->
+  <rect x="190" y="700" width="140" height="92" rx="12" fill="#232327" stroke="#3a3a40" stroke-width="8"/>
+  <rect x="352" y="700" width="140" height="92" rx="12" fill="#232327" stroke="#3a3a40" stroke-width="8"/>
+  <rect x="514" y="700" width="140" height="92" rx="12" fill="#24344e" stroke="#5a9ff0" stroke-width="8"/> <!-- ACCENT_BG, FOCUS -->
+  <rect x="694" y="700" width="140" height="92" rx="12" fill="#e08a2f"/>                                   <!-- TALLY_OVL -->
+</svg>
