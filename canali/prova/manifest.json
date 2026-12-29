@@ -1,11 +1,14 @@
 {
   "channel": "prova",
-  "version": "0.39.44",
-  "build": 2435,
-  "date": "2026-12-29T02:01:21+01:00",
-  "notes": "Registrazione in più versioni: lo stesso mix o input si registra insieme come in onda e in altre versioni, fino a quattro, scegliendo quali grafiche lasciare. Si imposta nella pagina «Registrazione» del mix o dell'input.\nPannello REC: ogni versione ha la sua riga e si ferma anche da sola. Se un file perde fotogrammi lo dice.\nReplay: un input nuovo che registra le camere scelte. Clip degli ultimi 10, 15 o 20 secondi, IN e OUT con la rotellina, rallentatore, cambio di angolo in onda, stinger in ingresso e in uscita, esportazione delle clip.\nControllo remoto: kMix si comanda da un altro computer con password. Con il modulo Companion ogni mix ha i suoi tasti.\nNDI: una sorgente con un'immagine ferma, come Test Patterns, si vede subito e non risulta più «PERSA».\nIl cartellino «OVL» è grigio quando l'overlay è spento e arancio in onda.\nMac: funziona anche su macOS 11.2 o successivo. L'input browser vuole macOS 13.\nCostruita dal commit c9c5422 di main. Non firmata: al primo avvio macOS chiede «Apri comunque», Windows «Esegui comunque».",
+  "version": "0.39.45",
+  "build": 2450,
+  "date": "2026-12-29T14:09:31Z",
+  "notes": "Sole grafiche (Mac): accanto alla registrazione come in onda e alla «Pulita», un file trasparente ProRes 4444 con le sole grafiche, che parte dallo stesso fotogramma: messo sopra la «Pulita» ridà l'immagine andata in onda. Tasto «+ Sole grafiche» nella pagina «Registrazione».\nBarra di stato: «GPU della macchina» mostra la media degli ultimi 10 secondi e non più il singolo picco.\nRegistrazione in più versioni: lo stesso mix o input si registra insieme come in onda e in altre versioni, fino a quattro, scegliendo quali grafiche lasciare. Si imposta nella pagina «Registrazione» del mix o dell'input.\nPannello REC: ogni versione ha la sua riga e si ferma anche da sola. Se un file perde fotogrammi lo dice.\nReplay: un input nuovo che registra le camere scelte. Clip degli ultimi 10, 15 o 20 secondi, IN e OUT con la rotellina, rallentatore, cambio di angolo in onda, stinger in ingresso e in uscita, esportazione delle clip.\nControllo remoto: kMix si comanda da un altro computer con password. Con il modulo Companion ogni mix ha i suoi tasti.\nNDI: una sorgente con un'immagine ferma, come Test Patterns, si vede subito e non risulta più «PERSA».\nIl cartellino «OVL» è grigio quando l'overlay è spento e arancio in onda.\nMac: funziona anche su macOS 11.2 o successivo. L'input browser vuole macOS 13.\nCostruita dal commit 354106d di main. Non firmata: al primo avvio macOS chiede «Apri comunque», Windows «Esegui comunque».",
   "limits": [
     "Windows è in prova: non usarla in onda su un evento. Provata su un solo portatile (Core i7, RTX 2070).",
+    "Sole grafiche: solo sul Mac, senza audio. Provate con file veri dal motore; non ancora in DaVinci e Premiere, né a mano nella finestra.",
+    "Il file delle sole grafiche pesa circa da 8 GB l'ora, col solo logo, a 150 GB con le tabelle a tutto schermo.",
+    "Un progetto con le sole grafiche non si apre con le kMix fino alla 0.39.44.",
     "Registrazione in più versioni: provata su un Mac con file veri dal motore; le pagine nuove non ancora a mano nella finestra, e niente ancora su un PC Windows vero.",
     "Ogni versione in più è una registrazione in più per il computer e per il disco: circa 22 GB l'ora a 50 Mbit/s. kMix avvisa quando si supera quanto il computer regge.",
     "Un progetto con versioni di registrazione non si apre con le kMix precedenti.",
@@ -26,23 +29,23 @@
   ],
   "packages": {
     "macos-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.44-b2435/kMix-0.39.44-macos-x86_64.zip",
-      "sha256": "2054faa4a222976dfa55a5aa77743e489b57387e521944ef24a7b70966cf2cdf",
-      "size": 182539641,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.45-b2450/kMix-0.39.45-macos-x86_64.zip",
+      "sha256": "6afb4b7134adf7b9ebb618002d17855fa05474c6edc6589a562da13bbfd4091e",
+      "size": 182561911,
       "min_os": "macOS 11.2 o successivo (input browser da macOS 13)"
     },
     "windows-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.44-b2435/kMix-0.39.44-windows-x64.exe",
-      "sha256": "a339a648d342b9f7bc9b46013b4481d3d0aca21e1d2d159fcc53eb0a872c1756",
-      "size": 159172683,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.45-b2450/kMix-0.39.45-windows-x64.exe",
+      "sha256": "033de505d25ad4e51e194505b13df9aff2b0f981ccf28085f89440915aca85e4",
+      "size": 159224697,
       "min_os": "Windows 10 o 11, 64 bit"
     }
   },
   "downloads": {
     "macos-x86_64": {
-      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.44-b2435/kMix-0.39.44-macos-x86_64.dmg",
-      "sha256": "fcb51037e5d267934b0ba7d23cbc857c98476d7ea7168ae60ca66a7189853c31",
-      "size": 200350888,
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.45-b2450/kMix-0.39.45-macos-x86_64.dmg",
+      "sha256": "7d01f4addc681f36e8679aa61dec9633e1329a6b54ba0ef25d74918cda486bac",
+      "size": 200382529,
       "min_os": "macOS 11.2 o successivo (input browser da macOS 13)"
     }
   }
