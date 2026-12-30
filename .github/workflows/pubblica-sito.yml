@@ -1,0 +1,29 @@
+name: Pubblica il sito
+# Solo a mano o quando cambia questo file: ripiego se la pubblicazione automatica di Pages resta in
+# coda. Usa un gruppo di macchine diverso da ubuntu-latest.
+on:
+  workflow_dispatch:
+    inputs:
+      macchine:
+        type: choice
+        options: [ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm]
+        default: ubuntu-22.04
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pubblica-sito.yml']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  sito:
+    runs-on: ${{ inputs.macchine || 'ubuntu-22.04' }}
+    timeout-minutes: 10
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v5
+      - run: mkdir /tmp/sito && cp -r index.html CNAME .nojekyll canali taratura /tmp/sito/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/sito
+      - uses: actions/deploy-pages@v4
