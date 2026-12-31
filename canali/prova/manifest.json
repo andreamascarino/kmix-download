@@ -2,7 +2,7 @@
   "channel": "prova",
   "version": "0.39.49",
   "build": 2640,
-  "date": "2026-12-30T20:33:32Z",
+  "date": "2026-12-31T00:59:34Z",
   "notes": "Cue: «Aggiungi file» mette musica, video e immagini solo nella cue, senza farne input.\nSe ne scelgono tanti insieme; nel mixer c'è un solo fader col nome della cue.\nCon «Alla fine: Ricomincia» la scaletta gira da sola.\nElenco completo su kmix.keeplive.it. Non firmata: macOS può chiedere «Apri comunque».",
   "limits": [
     "Windows è in prova: non usarla in onda su un evento.",
@@ -16,6 +16,12 @@
       "sha256": "996beb5a7adadd0af81d20982d9e97cf25b0362fa354e3f21e4946f4beab5f53",
       "size": 184552169,
       "min_os": "macOS 11.2 o successivo (input browser da macOS 13)"
+    },
+    "windows-x86_64": {
+      "url": "https://github.com/andreamascarino/kmix-download/releases/download/v0.39.49-b2640/kMix-0.39.49-windows-x64.exe",
+      "sha256": "12528babb5d538e60e51b71de714d6578cb3aef806ef1a8878183d4973c48cd7",
+      "size": 160385393,
+      "min_os": "Windows 10 o 11, 64 bit"
     }
   },
   "downloads": {
@@ -28,8 +34,8 @@
   },
   "notes_full": "Cue: musica, video e immagini possono stare solo nella cue, senza diventare input del progetto. «Aggiungi file» è nella scheda della cue e nel suo editor, e ne prende quanti se ne vuole insieme.\nCue: i file hanno un solo fader nel mixer audio, col nome della cue. Un file che non si trova è segnato in giallo e la cue lo salta.\nCue: avviata a mano dalla sua scheda, suona anche senza essere in program: per la musica sotto le camere.\nCue: la barra blu sulla tile segue la durata dell'intera scaletta, e sotto ogni voce occupa uno spazio in proporzione a quanto dura: si vede arrivare il cambio e quanto manca alla fine.\nCue: se «Alla fine» è su «passa alla preview» e la preview è vuota, la tile avvisa prima («manca l'input in preview») e alla fine lo ripete, invece di restare ferma senza dire perché.\nCue: corretto il difetto per cui un video aggiunto a kMix già aperta non partiva, o partiva molto in ritardo.\nCue: il tasto GO ora si chiama NEXT.\nCue: col tasto «Modifica» nella sua scheda si sposta, si disattiva o si toglie una voce senza interrompere quella in onda; «Annulla» rimette quella tolta.\nCue: «Alla fine» decide se resta sull'ultima voce, ricomincia o passa all'input in preview.\nMusica: MP3, WAV, AIFF, AAC e M4A si aprono come input Media e come voci della cue. L'immagine è nera, si sente il brano.\nBassa latenza: si accende mix per mix nelle impostazioni, e la tile lo segnala con «LL».\nImporta da un altro progetto: scegli gli input e i mix da portare in quello aperto e leggi il resoconto prima di confermare.\nTastiera: nelle impostazioni generali ogni tasto può comandare un'azione della regia.\nMac: un video con l'audio mono, in loop o fatto ripartire, non resta più muto dopo il primo giro.\nLa finestra dell'aggiornamento scorre, e i suoi tasti restano sempre in vista.\nCue: un mix può avere una scaletta di video, camere e immagini che va avanti da sola a tempo, a fine clip o col tasto NEXT. Si prepara nelle impostazioni del mix, voce «Cue», e si comanda dalla sua tile.\nInput più robusti: se uno si guasta gli altri continuano, kMix lo dice sulla tile e prova a riprenderlo da solo.\nPrima di uscire o di cambiare progetto, kMix avvisa se ci sono registrazioni o stream in corso.\nReplay più solido in onda e registrazione più leggera per la scheda video.\nRitardo dell'audio: kMix lo misura con un cellulare davanti alla camera e propone il valore. Impostazioni dell'input audio, riquadro «Ritardo», tasto «Misura»; sul telefono si apre kmix.keeplive.it/taratura.\nUna ventina di difetti corretti, fra cui progetti che potevano non riaprirsi e uno stream respinto che spegneva l'altro.\nSole grafiche (Mac): accanto alla registrazione come in onda e alla «Pulita», un file trasparente ProRes 4444 con le sole grafiche, che parte dallo stesso fotogramma: messo sopra la «Pulita» ridà l'immagine andata in onda. Tasto «+ Sole grafiche» nella pagina «Registrazione».\nBarra di stato: «GPU della macchina» mostra la media degli ultimi 10 secondi e non più il singolo picco.\nRegistrazione in più versioni: lo stesso mix o input si registra insieme come in onda e in altre versioni, fino a quattro, scegliendo quali grafiche lasciare. Si imposta nella pagina «Registrazione» del mix o dell'input.\nPannello REC: ogni versione ha la sua riga e si ferma anche da sola. Se un file perde fotogrammi lo dice.\nReplay: un input nuovo che registra le camere scelte. Clip degli ultimi 10, 15 o 20 secondi, IN e OUT con la rotellina, rallentatore, cambio di angolo in onda, stinger in ingresso e in uscita, esportazione delle clip.\nControllo remoto: kMix si comanda da un altro computer con password. Con il modulo Companion ogni mix ha i suoi tasti.\nNDI: una sorgente con un'immagine ferma, come Test Patterns, si vede subito e non risulta più «PERSA».\nIl cartellino «OVL» è grigio quando l'overlay è spento e arancio in onda.\nMac: funziona anche su macOS 11.2 o successivo. L'input browser vuole macOS 13.\nCostruita dal commit 584c155 di main. Non firmata: al primo avvio macOS chiede «Apri comunque», Windows «Esegui comunque».",
   "limits_full": [
-    "Per ora solo Mac: il pacchetto Windows della 0.39.49 arriva appena pronto. Fino ad allora resta la 0.39.48.",
     "Windows è in prova: non usarla in onda su un evento. Provata su un solo portatile (Core i7, RTX 2070).",
+    "Windows: su un computer senza una vera scheda video kMix può chiudersi appena aperta.",
     "File solo nella cue: provati nel motore, non ancora a mano nella finestra, e mai su un PC Windows vero.",
     "Un progetto con file nella cue non si apre con le kMix fino alla 0.39.48.",
     "Barra blu sull'intera scaletta, avviso della preview vuota, bassa latenza, importazione e tastiera: provate con prove automatiche, non ancora a mano nella finestra.",
