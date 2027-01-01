@@ -1,0 +1,140 @@
+/* Colori: docs/ui/tokens.json. Misure: tavole del telefono (390×844). */
+:root{
+  color-scheme:dark;
+  --bg-0:#18181b;--bg-1:#26262b;--bg-2:#2f2f35;--border:#1b1b1f;--linea:#45454d;
+  --testo:#e6e6e8;--soft:#9a9aa0;--accent:#2f7fe0;--focus:#5a9ff0;--accent-bg:#24344e;
+  --pgm:#d9342b;--pvw:#2fa35a;--ok-bg:#16331f;--ok-testo:#9fe0b4;--arancio:#f3c48c;--giallo:#e0b12f;
+  --acceso:#dcdce0;--bianco:#fff;--pozzo:#151517;--pericolo:#ff8f85;--pericolo-linea:#a8463f;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg-0);color:var(--testo)}
+body{font:14px/1.4 Inter,-apple-system,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.vista{min-height:100vh;min-height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;
+  padding:max(11px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+h1{font-size:20px;font-weight:600}
+h2{font-size:12px;font-weight:400;color:var(--soft);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2 b{font-size:16px;font-weight:700;color:var(--testo);margin-right:4px;letter-spacing:.02em}
+h3{font-size:16px;font-weight:600}
+.soft{color:var(--soft)}
+.piccolo{font-size:12px}
+.centro{text-align:center}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:5px;font-size:12px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--linea);border-radius:6px;background:var(--bg-2);font-weight:600;font-size:12px;cursor:pointer;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button:focus-visible,input:focus-visible,#tasca:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.testata{background:none;border:0;padding:0;font-weight:400;color:var(--soft);min-width:44px;flex:none}
+.testata span{display:block;border:1px solid var(--linea);border-radius:6px;padding:5px 10px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fondo{margin-top:auto;padding-top:16px}
+
+/* Ingresso */
+#ingresso{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#ingresso h1{margin-top:21px}
+.intro{color:var(--soft);margin-top:18px;line-height:20px}
+#ingresso label[for]{font-size:12px;color:var(--soft);margin:22px 0 4px}
+#ingresso label[for="camera"]{margin-top:18px}
+#ingresso>input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--linea);border-radius:6px;background:var(--pozzo);font-size:16px}
+#camera+p{margin-top:6px}
+.controlli{list-style:none;background:var(--bg-1);border-radius:6px;padding:12px 12px 6px 32px;margin-top:18px}
+.controlli li{position:relative;padding-bottom:8px}
+.controlli li::before{content:"";position:absolute;left:-20px;top:6px;width:8px;height:8px;border-radius:4px;background:var(--soft)}
+.controlli li.verde::before{background:var(--pvw)}
+.controlli li.giallo::before{background:var(--giallo)}
+.controlli b{display:block;font-weight:400;overflow-wrap:anywhere}
+.controlli span{display:block;font-size:12px;color:var(--soft);line-height:1.25}
+.riga-opzione{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;cursor:pointer;padding:2px 0}
+.riga-opzione small{display:block;font-size:12px;color:var(--soft)}
+#ingresso .riga-opzione{margin-top:8px;padding:0 4px}
+#errore{margin-top:8px;color:var(--pericolo)}
+#entra,.primario{width:100%;min-height:52px;background:var(--accent);border-color:var(--accent);color:var(--bianco);font-size:19px;font-weight:700}
+#ingresso .fondo p{margin-top:18px}
+
+/* Interruttori: l'area di tocco è 44×44, il disegno è il binario. */
+.interruttore{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:44px;margin:0;position:relative;cursor:pointer;background:none}
+.interruttore::before{content:"";position:absolute;left:0;top:10px;width:44px;height:24px;border-radius:12px;background:#000;border:1px solid #76767f}
+.interruttore::after{content:"";position:absolute;left:4px;top:14px;width:16px;height:16px;border-radius:8px;background:#b4b4ba}
+.interruttore:checked::before{background:var(--acceso);border-color:var(--acceso)}
+.interruttore:checked::after{left:24px;background:var(--bg-0)}
+
+/* Principale */
+#tally{min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:6px;border:1px solid var(--linea);
+  font-size:20px;font-weight:600;letter-spacing:.03em;color:var(--soft);background:var(--bg-1)}
+#tally.program{background:var(--pgm);border-color:var(--pgm);color:var(--bianco)}
+#tally.preview{background:var(--ok-bg);border-color:var(--pvw);color:var(--ok-testo)}
+.incontro{margin-top:8px;padding:8px 12px;border:1px solid var(--giallo);border-radius:6px;color:var(--arancio)}
+#avviso{margin-top:8px;width:100%;min-height:48px;font-size:16px;background:#4a3216;border-color:var(--giallo);color:var(--arancio)}
+#canali{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.canale{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 12px;background:var(--bg-1);border:1px solid var(--linea);border-radius:6px}
+.canale.mio{border-color:var(--focus)}
+.punto{flex:none;width:8px;height:8px;border-radius:4px;background:var(--linea);margin-right:4px}
+.punto.voce{background:var(--pvw)}
+.canale .nomi{flex:1;min-width:0}
+.canale b{display:block;font-size:14px;font-weight:600;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.canale small{display:block;font-size:12px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.canale button{flex:none;color:var(--soft)}
+.ascolta{width:84px}
+.parlo{width:64px}
+.ascolta[aria-pressed="true"]{background:var(--acceso);border-color:var(--acceso);color:var(--bg-0)}
+.parlo[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent);color:#9cc4f5}
+.programma{display:flex;align-items:center;gap:12px;min-height:62px;margin-top:12px;padding:8px 12px;border:1px solid var(--linea);border-radius:6px}
+.programma>div{flex:none;width:154px}
+.programma b{display:block;font-weight:600}
+.programma span{display:block;font-size:12px;color:var(--soft);min-height:17px}
+.programma span.abbassato{color:var(--arancio)}
+.programma output{flex:none;width:44px;text-align:right;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;min-width:0;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;--pieno:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acceso) var(--pieno),var(--linea) var(--pieno))}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:10px;background:var(--acceso);border:0}
+input[type=range]::-moz-range-track{height:4px;background:var(--linea)}
+input[type=range]::-moz-range-progress{height:4px;background:var(--acceso)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:10px;background:var(--acceso);border:0}
+.centrale{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px 0}
+#parla{width:clamp(160px,25vh,208px);aspect-ratio:1;border-radius:50%;border:2px solid #6a6a74;background:var(--bg-2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px;touch-action:none;text-align:center}
+#parla b{font-size:28px;font-weight:600;letter-spacing:.03em;line-height:1.2}
+#parla span{font-size:12px;font-weight:400;color:var(--soft);line-height:1.25}
+#parla.attivo{background:var(--acceso);border-color:var(--bianco);color:var(--bg-0)}
+#parla.attivo b{font-size:20px}
+#parla.attivo span{color:#26262b}
+#parla.chiuso{border-color:var(--pericolo-linea)}
+#parla.chiuso b{font-size:18px;color:var(--pericolo)}
+#parla:disabled{opacity:.5}
+.livello{display:flex;gap:3px;margin-top:8px}
+.livello i{width:10px;height:6px;background:#8a8a92}
+.livello i.on{background:var(--pvw)}
+.livello i.on:nth-child(n+6){background:#b08600}
+.sotto{display:flex;gap:8px}
+.sotto button{color:var(--soft);padding:0 16px}
+.sotto button[aria-pressed="true"]{background:var(--acceso);border-color:var(--acceso);color:var(--bg-0)}
+#chiama[aria-pressed="true"]{background:#4a3216;border-color:var(--giallo);color:var(--arancio)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--soft)}
+#riga-stato.perso{color:var(--arancio);font-weight:600}
+.link{flex:none;min-width:44px;border:0;background:none;padding:0;color:var(--focus);text-decoration:underline;font-weight:400;text-align:right}
+
+/* Stato */
+#stato header{margin-bottom:4px}
+#stato h3{margin:5px 0 10px}
+#stato dl{background:var(--bg-1);border-radius:6px;padding:4px 12px;font-size:13px}
+#stato dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:37px;border-bottom:1px solid var(--bg-2)}
+#stato dt{color:var(--soft);flex:none}
+#stato dd{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+dd.verde{color:var(--ok-testo)}
+dd.arancio{color:var(--arancio)}
+#stato dl+h3{margin-top:19px}
+.opzioni{background:var(--bg-1);border-radius:6px;padding:4px 12px}
+#esito-prova{margin-top:8px;min-height:17px}
+.coppia{display:flex;gap:8px}
+.coppia button{min-height:48px;font-size:14px}
+#prova-audio{flex:207}
+#esci{flex:143;background:none;border-color:var(--pericolo-linea);color:var(--pericolo)}
+
+/* Tasca: tutto nero (DR-1755) */
+#tasca{position:fixed;inset:0;z-index:10;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#tasca p{color:var(--soft);transition:opacity .6s}
+#tasca.buio p{opacity:0}
+#riattiva{position:fixed;z-index:20;left:16px;right:16px;bottom:max(24px,env(safe-area-inset-bottom));min-height:64px;font-size:19px;
+  background:var(--accent);border-color:var(--accent);color:var(--bianco);font-weight:700}

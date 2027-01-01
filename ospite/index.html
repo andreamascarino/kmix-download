@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>kMix · ospite</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' wss://rtc.kmix.keeplive.it ws://127.0.0.1:* ws://localhost:*; media-src 'self' blob: mediastream:; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26262b">
+<meta name="robots" content="noindex, nofollow">
+<!-- Indirizzo intero di /persona. Vuoto: il collegamento non è ancora attivo. -->
+<meta name="kmix-servizio" content="wss://rtc.kmix.keeplive.it/persona">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ospite.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <span class="marca">kMix</span><span class="sep"></span>
+  <span id="evento"></span><span id="preset" class="soft"></span>
+  <span class="spazio"></span>
+  <span id="ciao" class="soft"></span>
+  <span id="vie" role="group" aria-label="Come mostri le slide" hidden><button id="via-pdf" type="button" aria-pressed="true">Carica PDF</button><button id="via-finestra" type="button" aria-pressed="false">Condividi una finestra</button></span>
+  <span id="rete" role="status" hidden><span class="barre" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="rete-testo"></span></span>
+  <button id="tutto-schermo" class="tasto" hidden>Program a tutto schermo</button>
+</header>
+<p id="avviso" role="alert" hidden></p>
+
+<main id="messaggio" hidden>
+  <h1 id="messaggio-titolo"></h1>
+  <p id="messaggio-testo" class="soft"></p>
+  <button id="messaggio-tasto" class="tasto chiaro" hidden></button>
+</main>
+
+<main id="prova" hidden>
+  <section class="pannello sinistra">
+    <h2 id="titolo-prova">Il tuo microfono</h2>
+    <div class="riquadro specchio" id="camera-prova" hidden><video autoplay muted playsinline></video><p></p></div>
+    <button id="gira-prova" class="tasto" hidden>Usa la camera dietro</button>
+    <div class="riquadro" id="riquadro-mic"><svg class="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/><path class="barrato" d="M4 3l16 18"/></svg><span id="nome-mic"></span></div>
+    <p class="etichetta" id="titolo-livello">Parla: la barra deve muoversi</p>
+    <div class="livello" id="livello-prova" aria-hidden="true"></div>
+    <p class="piede" id="consiglio-mic">Meglio il microfono della cuffia, vicino alla bocca.</p>
+  </section>
+  <section class="pannello destra">
+    <h2>Dispositivi</h2>
+    <div id="voce-camera" hidden>
+      <label for="scelta-camera">Camera</label>
+      <select id="scelta-camera" disabled></select>
+    </div>
+    <label for="scelta-mic" id="nome-scelta-mic">Microfono</label>
+    <select id="scelta-mic" disabled></select>
+    <div id="voce-uscita" hidden>
+      <label for="scelta-uscita" id="nome-scelta-uscita">Audio in uscita</label>
+      <select id="scelta-uscita"></select>
+    </div>
+    <h2 class="secondo">Controlli</h2>
+    <ul class="controlli">
+      <li id="c-mic"><span class="segno" aria-hidden="true"></span><div><strong>Microfono</strong><small></small></div><span class="pillola" hidden></span></li>
+      <li id="c-rete"><span class="segno" aria-hidden="true"></span><div><strong>Rete</strong><small></small></div><span class="pillola" hidden></span></li>
+      <li id="c-cuffia"><label><input id="cuffia" type="checkbox"><div><strong>Ho la cuffia</strong><small id="cuffia-testo"></small></div></label></li>
+    </ul>
+    <button id="riprova" class="tasto" hidden>Riprova il microfono</button>
+    <button id="riprova-camera" class="tasto" hidden>Riprova la camera</button>
+    <div class="fondo">
+      <button id="entra" class="tasto chiaro grande" disabled>Entra</button>
+      <p class="piede">La regia ti fa entrare.</p>
+    </div>
+  </section>
+</main>
+
+<main id="attesa" hidden>
+  <h1>La regia ti fa entrare</h1>
+  <p id="attesa-testo" class="soft" role="status"></p>
+</main>
+
+<main id="dentro" hidden>
+  <div id="onda" role="status"><i aria-hidden="true"></i><span></span></div>
+  <div class="video"><video id="program" autoplay muted playsinline></video><p id="senza-program">Program non disponibile</p></div>
+  <section class="pannello cuffia-pannello">
+    <h2>In cuffia</h2>
+    <div class="volume"><label for="v-program">Program</label><input id="v-program" type="range" min="0" max="100" disabled><output for="v-program">—</output></div>
+    <div class="volume" id="volume-gruppo"><label for="v-gruppo">Commentatori</label><input id="v-gruppo" type="range" min="0" max="100" disabled><output for="v-gruppo">—</output></div>
+  </section>
+  <section class="pannello gruppo-pannello">
+    <h2>Altri commentatori</h2>
+    <ul id="gruppo"></ul>
+    <p id="gruppo-vuoto" class="piede"></p>
+  </section>
+  <section class="pannello camera-pannello" hidden>
+    <h2>La tua camera</h2>
+    <div class="riquadro specchio" id="camera-mia"><video autoplay muted playsinline></video><p></p></div>
+    <div class="tasti">
+      <button id="camera" class="tasto"><svg class="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-3v8l-6-3"/><path class="barrato" d="M4 3l16 18"/></svg><span></span></button>
+      <button id="gira" class="tasto" hidden></button>
+    </div>
+  </section>
+  <section class="mio">
+    <div class="mio-stato">
+      <div><strong>Il tuo microfono</strong><span id="pillola-mic" class="pillola"></span></div>
+      <div class="livello" id="livello-mio" aria-hidden="true"></div>
+    </div>
+    <button id="microfono" class="tasto"><svg class="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/><path class="barrato" d="M4 3l16 18"/></svg><span></span></button>
+  </section>
+</main>
+
+<!-- Relatore (tavola 4a): la riempie relatore.js, caricato solo per lui. -->
+<main id="relatore" hidden>
+  <div id="rel-onda" class="onda ignoto" role="status"><i aria-hidden="true"></i><span></span></div>
+  <div id="rel-quadro">
+    <video id="rel-finestra" muted playsinline hidden></video>
+    <span id="rel-quale" class="quale" role="status" hidden></span>
+    <div id="rel-vuoto">
+      <p>Scegli il PDF della presentazione.</p>
+      <p class="piede">Il file resta su questo dispositivo: non viene caricato da nessuna parte. Se ricarichi la pagina, va scelto di nuovo.</p>
+      <button id="rel-scegli" type="button" class="tasto chiaro">Scegli il PDF</button>
+    </div>
+    <p id="rel-errore" role="alert" hidden></p>
+  </div>
+  <div id="rel-comandi">
+    <button id="rel-indietro" type="button" class="tasto"><span aria-hidden="true">←</span> Indietro</button>
+    <button id="rel-avanti" type="button" class="tasto chiaro">Avanti <span aria-hidden="true">→</span></button>
+    <button id="rel-sopra" type="button" class="tasto chiaro" hidden>Apri il riquadro sopra le slide</button>
+    <span id="rel-file" class="soft"></span>
+    <input id="rel-input" type="file" accept="application/pdf,.pdf" hidden>
+  </div>
+  <div id="rel-lato">
+    <section class="pannello rel-prossima">
+      <h2>Prossima</h2>
+      <div class="rel-anteprima"><canvas id="rel-prossima" width="640" height="360" role="img" aria-label="Prossima slide" hidden></canvas><span id="rel-prossima-quale" class="quale" hidden></span><p id="rel-prossima-frase"></p></div>
+    </section>
+    <section class="pannello rel-tempo">
+      <h2 id="rel-timer-nome">Timer</h2>
+      <output id="rel-timer"></output>
+    </section>
+    <section class="pannello rel-programma">
+      <h2>Program</h2>
+      <div class="video"><video id="rel-program" autoplay muted playsinline></video><p id="rel-senza-program"></p></div>
+    </section>
+    <section class="pannello rel-mio">
+      <div class="rel-riga"><strong>Il tuo microfono</strong><span id="rel-pillola" class="pillola"></span></div>
+      <div class="livello" id="rel-livello" aria-hidden="true"></div>
+      <button id="rel-microfono" type="button" class="tasto" disabled><svg class="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/><path class="barrato" d="M4 3l16 18"/></svg><span></span></button>
+    </section>
+  </div>
+</main>
+
+<main id="sala" hidden>
+  <div class="colonna">
+    <section class="pannello">
+      <h2>Camera di sala</h2>
+      <div class="riquadro specchio" id="camera-sala"><video autoplay muted playsinline></video><p></p></div>
+      <label for="sala-camera">Camera</label>
+      <select id="sala-camera" disabled></select>
+    </section>
+    <section class="pannello">
+      <label for="sala-mic">Audio che mandi (dal mixer di sala)</label>
+      <select id="sala-mic" disabled></select>
+      <div class="livello" id="livello-manda" aria-hidden="true"></div>
+      <div id="sala-voce-uscita">
+        <label for="sala-uscita">Audio che ricevi (verso le casse)</label>
+        <select id="sala-uscita"></select>
+      </div>
+      <div class="livello" id="livello-riceve" aria-hidden="true"></div>
+    </section>
+  </div>
+  <div class="colonna">
+    <div id="onda-sala" class="onda" role="status"><i aria-hidden="true"></i><span></span></div>
+    <section class="pannello">
+      <div class="testa"><div><h2>Prova del ritorno</h2><p class="soft" id="prova-spiega"></p></div>
+        <button id="prova-ritorno" class="tasto chiaro"></button></div>
+      <div id="esito" class="esito" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="attento" d="M12 3.5L22 20.5H2zM12 10v5M12 17.8v.1"/><path class="bene" d="M4 12.5l5.5 5.5L20 6.5"/></svg><div><strong></strong><p></p></div></div>
+    </section>
+    <section class="pannello alto">
+      <h2 id="titolo-difesa">Contro l’eco</h2>
+      <div class="scelte" role="radiogroup" aria-labelledby="titolo-difesa">
+        <label><input type="radio" name="difesa" value="nessuna"><div><strong>Spento</strong><small>Audio intatto. È la scelta di partenza.</small></div></label>
+        <label><input type="radio" name="difesa" value="abbassa"><div><strong>Attenua mentre si parla</strong><small>Abbassa il ritorno quando dal palco parlano.</small></div></label>
+        <label><input type="radio" name="difesa" value="eco"><div><strong>Togli l’eco</strong><small>Toglie l’eco delle casse, con un po’ di qualità in meno.</small></div></label>
+      </div>
+      <p class="piede">Non basta se le casse puntano sui microfoni.</p>
+    </section>
+  </div>
+</main>
+
+<button id="riattiva" class="tasto chiaro" hidden>Tocca per attivare l'audio</button>
+<audio id="ascolto" autoplay></audio>
+</body>
+</html>

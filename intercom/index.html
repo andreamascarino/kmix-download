@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>kMix · intercom</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' wss://rtc.kmix.keeplive.it; media-src 'self' blob: mediastream:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<!-- Indirizzo del servizio d'incontro, senza percorso (`/persona` lo aggiunge incontro.js). Sta
+     anche in `connect-src` qui sopra. Vuoto: da internet non si entra. -->
+<meta name="servizio-incontro" content="wss://rtc.kmix.keeplive.it">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18181b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="stylesheet" href="intercom.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<section id="ingresso" class="vista">
+  <header><h2><b>KMIX</b> <span class="evento">INTERCOM</span></h2><span id="sessione" class="soft"></span></header>
+  <h1>Entra nell'intercom</h1>
+  <p class="intro">Hai aperto il collegamento dal codice QR della regia. Collega prima le cuffie al telefono.</p>
+  <label for="nome">Il tuo nome</label>
+  <input id="nome" autocomplete="nickname" autocapitalize="words" enterkeyhint="next" maxlength="32">
+  <label for="camera">Camera (per il tally)</label>
+  <input id="camera" autocapitalize="characters" autocomplete="off" enterkeyhint="done" maxlength="16">
+  <p class="soft piccolo">La regia può cambiarla dal suo pannello.</p>
+  <ul class="controlli">
+    <li id="c-microfono"><b></b><span></span></li>
+    <li id="c-rete"><b></b><span></span></li>
+    <li id="c-schermo" class="giallo"><b></b><span></span></li>
+  </ul>
+  <label class="riga-opzione"><span>Uso le cuffie<small>Senza cuffie togli la spunta: si attiva la cancellazione d'eco.</small></span><input type="checkbox" role="switch" class="interruttore" data-opzione="cuffie"></label>
+  <p id="errore" role="alert" hidden></p>
+  <p class="incontro" role="status" hidden></p>
+  <div class="fondo">
+    <button id="entra" class="primario">Entra</button>
+    <p class="soft piccolo centro">Il telefono chiederà il permesso di usare il microfono.</p>
+  </div>
+</section>
+
+<section id="principale" class="vista" hidden>
+  <header><h2><b>KMIX</b> <span class="evento">INTERCOM</span></h2><button id="chi" class="testata"><span></span></button></header>
+  <div id="tally" role="status"></div>
+  <p class="incontro" role="status" hidden></p>
+  <button id="avviso" hidden></button>
+  <div id="canali"></div>
+  <div class="programma">
+    <div><b>PROGRAM in cuffia</b><span id="abbassato"></span></div>
+    <input id="program" type="range" min="-60" max="12" step="1" aria-label="Livello del program in cuffia">
+    <output id="program-valore" for="program"></output>
+  </div>
+  <div class="centrale">
+    <button id="parla" aria-pressed="false">
+      <b></b><span class="verso"></span><span class="rilascia" hidden>rilascia per chiudere</span>
+      <span class="livello" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+    <div class="sotto">
+      <button id="aperto" aria-pressed="false">MIC APERTO</button>
+      <button id="chiama" aria-pressed="false">CHIAMA REGIA</button>
+    </div>
+  </div>
+  <footer><span id="riga-stato" role="status"></span><button id="vai-stato" class="link">Stato</button></footer>
+</section>
+
+<section id="stato" class="vista" hidden>
+  <header><h2><b>KMIX</b> <span class="evento">INTERCOM</span></h2><button id="chiudi" class="testata"><span>Chiudi</span></button></header>
+  <h3>Stato</h3>
+  <dl>
+    <div><dt>Collegamento</dt><dd id="s-collegamento"></dd></div>
+    <div><dt>Ritardo di rete</dt><dd id="s-ritardo"></dd></div>
+    <div><dt>Pacchetti persi</dt><dd id="s-persi"></dd></div>
+    <div><dt>Microfono</dt><dd id="s-microfono"></dd></div>
+    <div><dt>Qualità Bluetooth</dt><dd id="s-bluetooth"></dd></div>
+    <div><dt>Tasto della cuffia</dt><dd class="arancio">non leggibile da questo telefono</dd></div>
+    <div><dt>Batteria telefono</dt><dd id="s-batteria"></dd></div>
+  </dl>
+  <h3>Opzioni</h3>
+  <div class="opzioni">
+    <label class="riga-opzione"><span>Modalità tasca<small>Schermo nero e acceso: un tocco ovunque è il tasto PARLA.</small></span><input id="o-tasca" type="checkbox" role="switch" class="interruttore"></label>
+    <label class="riga-opzione"><span>Vibra quando la regia ti chiama<small class="niente-vibra" hidden>Questo telefono non vibra.</small></span><input type="checkbox" role="switch" class="interruttore" data-opzione="vibraChiamata"></label>
+    <label class="riga-opzione"><span>Vibra quando vai in onda<small class="niente-vibra" hidden>Questo telefono non vibra.</small></span><input type="checkbox" role="switch" class="interruttore" data-opzione="vibraOnda"></label>
+    <label class="riga-opzione"><span>Uso le cuffie<small>Senza cuffie si attiva la cancellazione d'eco.</small></span><input type="checkbox" role="switch" class="interruttore" data-opzione="cuffie"></label>
+  </div>
+  <p id="esito-prova" role="status" class="soft piccolo"></p>
+  <div class="fondo coppia">
+    <button id="prova-audio">Prova audio</button>
+    <button id="esci" class="pericolo">Esci</button>
+  </div>
+</section>
+
+<div id="tasca" hidden role="button" aria-label="Modalità tasca: tieni premuto per parlare"><p>Tasca: tocca per parlare.<br>Per uscire tieni premuti due angoli.</p></div>
+<button id="riattiva" hidden>Tocca per riattivare l'audio</button>
+<audio id="ascolto" autoplay playsinline></audio>
+</body>
+</html>
