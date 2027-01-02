@@ -6,6 +6,7 @@ export class Microfono {
     this.o = o;
     this.flusso = null;
     this.acceso = true;
+    this.regia = null; // col tasto «Parla con la regia»: false chiusa in attesa di kMix, true aperta
     this.stereo = false; // l'uscita del mixer di una sala
     this.pulito = false; // eco e rumore tolti dal browser (di una sala solo l'eco): lo decide kMix
     this.ctx = null;
@@ -30,7 +31,7 @@ export class Microfono {
     const vecchio = this.flusso;
     this.flusso = flusso;
     const traccia = this.traccia;
-    traccia.enabled = this.acceso;
+    traccia.enabled = this.regia ?? this.acceso;
     traccia.onmute = () => this.o.suTolto(true);
     traccia.onunmute = () => this.o.suTolto(false);
     traccia.onended = () => this.o.suPerso();
@@ -41,7 +42,17 @@ export class Microfono {
 
   accendi(acceso) {
     this.acceso = acceso;
-    if (this.traccia) this.traccia.enabled = acceso;
+    this.applica();
+  }
+
+  /** `null`: comanda il tasto del microfono; altrimenti il tasto della regia. */
+  perRegia(aperta) {
+    this.regia = aperta;
+    this.applica();
+  }
+
+  applica() {
+    if (this.traccia) this.traccia.enabled = this.regia ?? this.acceso;
   }
 
   ascolta() {

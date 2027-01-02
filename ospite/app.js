@@ -61,6 +61,10 @@ let ultimaCamera = '';        // quella da riaprire dopo «Spegni camera»
 let cameraAccettata = true;   // kMix ha preso la traccia della webcam
 let provaRitorno = null;      // l'ultimo messaggio `prova` di kMix
 let difesa = null;            // la difesa dal ritorno, come la dice kMix
+let postazione = { collegata: false, parla: false }; // la regia che può ascoltare, e se sta parlando
+const premuto = new Set();    // chi tiene premuto «Parla con la regia»: dita, barra, Invio
+let pressione = 0;            // numero della pressione: kMix lo ridice quando devia
+let battitoRegia = 0;         // rinnovo del tasto; 0 = non premuto
 let relatore = null;          // la vista di relatore.js, caricata solo per lui
 let smettiRelatore = null;    // ferma il suo giro
 const tempo = new Tempo();
@@ -77,7 +81,7 @@ const telefono = /Android|iPhone|iPad|iPod|Mobile/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const microfono = new Microfono({
   suTraccia: traccia => { erroreMic = ''; tolto = false; sessione?.cambiaTraccia(traccia); inviaStato(); },
-  suTolto: t => { tolto = t; inviaStato(); disegna(); },
+  suTolto: t => { tolto = t; if (t) smetti(); inviaStato(); disegna(); },
   suPerso: () => microfonoPerso(),
 });
 
@@ -175,6 +179,7 @@ async function cambiaPreset(preset, pulito) {
   adatta();
   if (altro && !inSala()) proiettore.chiudi();
   if (altro) await preparaRelatore();
+  if (altro) smetti();
   const microfonoAltro = pulito !== microfono.pulito || canali !== microfono.stereo;
   microfono.pulito = pulito;
   if (altro) {
@@ -362,6 +367,7 @@ function nuovaSessione() {
     suVideo: flusso => { video.srcObject = flusso; video.play().catch(() => {}); disegnaProgram(); },
     suRifiuto: motivo => { rifiuto = motivo.slice(0, 200); },
     suSilenzio: () => servizio?.apri(),
+    suIncerto: () => smetti(),
   });
 }
 
@@ -370,6 +376,8 @@ function perso() {
   inOnda = null;
   persone = null;
   provaRitorno = difesa = null;
+  postazione = { collegata: false, parla: false };
+  smetti();
   volumiNoti = false;
   tempo.perso();
   ascoltaArrivo(null);
@@ -400,6 +408,13 @@ const daKmix = {
     disegnaGruppo();
   },
   prova(m) { provaRitorno = m; disegna(); },
+  regia(m) {
+    postazione = { collegata: m.collegata === true, parla: m.parla === true };
+    if (!postazione.collegata) smetti();
+    // La traccia si apre solo quando kMix sta deviando proprio questa pressione.
+    else if (battitoRegia) microfono.perRegia(m.deviata === pressione);
+    disegna();
+  },
   video(m) { ritorno.ricevi(m); disegnaProgram(); },
   timer(m) { tempo.ricevi(m); },
 };
@@ -417,6 +432,37 @@ const inviaCamera = () => conCamera() && sessione?.invia({ tipo: 'camera', acces
 const inviaStato = () => sessione?.invia({
   tipo: 'stato', microfono: tolto ? null : microfono.nome, cuffia: $('cuffia').checked, telefono,
 });
+
+// --- Parlare con la regia ---
+const puoParlare = () => info?.preset === 'commentatore' && vista === 'dentro' && sessione?.collegata === true
+  && postazione.collegata && microfono.viva && !tolto;
+const diRegia = parla => sessione?.invia({ tipo: 'regia', parla, giro: pressione });
+
+function premi(chi) {
+  if (!puoParlare()) return;
+  premuto.add(chi);
+  if (battitoRegia) return;
+  pressione++;
+  microfono.perRegia(false); // muto finché kMix non conferma: nessuna parola finisce in onda
+  diRegia(true);
+  battitoRegia = setInterval(diRegia, 500, true);
+  disegna();
+}
+
+function lascia(chi) {
+  if (premuto.delete(chi) && !premuto.size) smetti();
+}
+
+/** Rilascio: il tasto lasciato, la pagina nascosta o senza fuoco, la regia o il collegamento che mancano. */
+function smetti() {
+  premuto.clear();
+  if (!battitoRegia) return;
+  clearInterval(battitoRegia);
+  battitoRegia = 0;
+  microfono.perRegia(null);
+  diRegia(false);
+  disegna();
+}
 
 // --- Microfono e dispositivi ---
 const BLOCCATO = 'Il microfono è bloccato: consentilo nelle impostazioni del browser, poi riprova.';
@@ -471,6 +517,7 @@ function giraCamera() {
 
 /** Staccato in corsa: si passa a quello di sistema e lo si dice. */
 async function microfonoPerso() {
+  smetti();
   inviaStato();
   disegna();
   await apriMicrofono();
@@ -725,8 +772,17 @@ function disegnaDentro() {
   const collegata = sessione?.collegata === true;
   if (inSala()) disegnaSala(collegata);
   const onda = $(inSala() ? 'onda-sala' : 'onda');
-  onda.className = `onda ${!collegata || inOnda === null ? 'ignoto' : inOnda ? 'on' : ''}`;
-  onda.querySelector('span').textContent = !collegata || inOnda === null ? fraseOnda(collegata) : inOnda ? 'IN ONDA' : 'FUORI ONDA';
+  const conRegia = battitoRegia !== 0;
+  onda.className = `onda ${conRegia ? 'regia' : !collegata || inOnda === null ? 'ignoto' : inOnda ? 'on' : ''}`;
+  onda.querySelector('span').textContent = conRegia ? 'Parli con la regia · non sei in onda'
+    : !collegata || inOnda === null ? fraseOnda(collegata) : inOnda ? 'IN ONDA' : 'FUORI ONDA';
+  const regia = $('regia');
+  regia.hidden = info?.preset !== 'commentatore' || !collegata || !postazione.collegata;
+  regia.disabled = !microfono.viva || tolto;
+  regia.classList.toggle('premuto', conRegia);
+  regia.setAttribute('aria-pressed', String(conRegia));
+  const ti = $('regia-parla'), frase = !regia.hidden && postazione.parla ? 'La regia ti parla' : '';
+  if (ti.textContent !== frase) ti.textContent = frase;
   disegnaProgram();
   for (const chi of ['program', 'gruppo']) {
     const cursore = $(`v-${chi}`), noto = volumiNoti || volumiToccati, p = percento(volumi[chi]);
@@ -815,7 +871,7 @@ setInterval(() => {
       barre($('livello-manda'), tolto ? null : l?.db ?? null, 32);
       return barre($('livello-riceve'), livelloArrivo(), 32);
     }
-    return barre($('livello-mio'), microfono.acceso && !tolto ? l?.db ?? null : null);
+    return barre($('livello-mio'), (microfono.acceso || battitoRegia) && !tolto ? l?.db ?? null : null);
   }
   barre($('livello-prova'), l?.db ?? null);
   const ora = Date.now();
@@ -881,6 +937,32 @@ function premiMicrofono() {
   disegna();
 }
 $('microfono').addEventListener('click', premiMicrofono);
+
+// Si tiene premuto col puntatore (mouse o dito), con Invio sul tasto, o con la barra fuori dai campi.
+const tastoRegia = $('regia');
+tastoRegia.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  tastoRegia.setPointerCapture(e.pointerId);
+  premi(e.pointerId);
+});
+for (const tipo of ['pointerup', 'pointercancel', 'lostpointercapture']) tastoRegia.addEventListener(tipo, e => lascia(e.pointerId));
+tastoRegia.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat) premi('invio'); });
+tastoRegia.addEventListener('keyup', e => { if (e.key === 'Enter') lascia('invio'); });
+tastoRegia.addEventListener('blur', () => lascia('invio'));
+tastoRegia.addEventListener('contextmenu', e => e.preventDefault());
+const inUnCampo = el => el.matches('input:not([type=range]),select,textarea,[contenteditable]');
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || e.ctrlKey || e.metaKey || e.altKey || inUnCampo(e.target) || !puoParlare()) return;
+  e.preventDefault(); // non preme il tasto che ha il fuoco e non scorre la pagina
+  if (!e.repeat) premi('barra');
+});
+document.addEventListener('keyup', e => {
+  if (e.code !== 'Space' || inUnCampo(e.target)) return;
+  if (puoParlare()) e.preventDefault();
+  lascia('barra');
+});
+addEventListener('blur', smetti);
+addEventListener('pagehide', smetti);
 for (const chi of ['program', 'gruppo']) {
   $(`v-${chi}`).addEventListener('input', e => {
     volumi[chi] = decibel(Number(e.target.value));
@@ -899,6 +981,7 @@ for (const tipo of ['pointerdown', 'keydown']) document.addEventListener(tipo, (
 
 // --- Telefono e ritorni ---
 document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') smetti();
   if (document.visibilityState !== 'visible' || !info) return;
   microfono.ctx?.resume();
   if (tolto || (microfono.traccia && !microfono.viva)) apriMicrofono(microfono.id);

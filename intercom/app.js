@@ -15,7 +15,7 @@ const ANGOLO_PX = 80;        // modalità tasca: zona di ogni angolo
 const USCITA_MS = 1500;      // modalità tasca: quanto si tengono premuti due angoli
 
 // --- Memoria del telefono (DR-1752) ---
-const scelte = { nome: '', camera: '', codice: '', cuffie: true, vibraChiamata: true, vibraOnda: false };
+const scelte = { nome: '', camera: '', codice: '', cuffie: true, altaQualita: true, vibraChiamata: true, vibraOnda: false };
 try { Object.assign(scelte, JSON.parse(localStorage.getItem(MEMORIA) ?? '{}')); } catch { /* memoria illeggibile: si riparte */ }
 const salva = () => { try { localStorage.setItem(MEMORIA, JSON.stringify(scelte)); } catch { /* memoria piena o vietata */ } };
 
@@ -68,11 +68,15 @@ function verso() {
   return canali.filter(c => c.id === 'tutti' && c.puo_parlare);
 }
 
-const parlando = () => collegato && !mutoRegia && (premute.size > 0 || aperto) && verso().length > 0;
+const vuoleParlare = () => collegato && !mutoRegia && (premute.size > 0 || aperto) && verso().length > 0;
+/** Si parla davvero solo a microfono vivo (DR-1810). */
+const parlando = () => vuoleParlare() && sessione?.viva === true;
+/** Microfono chiuso per l'ascolto in alta qualità. */
+const micChiuso = () => dentro && !!sessione && !sessione.traccia && sessione.altaQualita;
 
 function aggiornaParlato() {
+  sessione?.impostaParla(vuoleParlare());
   const attivo = parlando();
-  sessione?.impostaParla(attivo);
   const canali = attivo ? verso().map(c => c.id) : [];
   const testo = JSON.stringify(canali);
   if (testo !== inviatoParlo) { inviatoParlo = testo; invia({ tipo: 'parlo', canali }); }
@@ -117,7 +121,8 @@ function inviaAscolto() {
 function inviaStato() {
   invia({
     tipo: 'stato',
-    microfono: sessione?.traccia?.label || null,
+    // A microfono chiuso vale l'ultimo visto.
+    microfono: sessione?.traccia?.label || sessione?.ultimoNome || null,
     batteria: batteria,
     schermo_acceso: !!blocco && !blocco.released,
   });
@@ -162,6 +167,10 @@ const messaggi = {
     chiamata = nuova ? { da: testo(m.da) } : null;
     if (nuova && scelte.vibraChiamata) vibra([300, 150, 300]);
     disegna();
+  },
+  chiama(m) {
+    // La regia ha risposto: si spegne il tasto CHIAMA REGIA.
+    if (m.attiva === false) { chiamo = false; disegna(); }
   },
   muto(m) {
     mutoRegia = m.attivo === true;
@@ -250,8 +259,14 @@ async function entra() {
     suStato: statoCollegamento,
     suMessaggio: m => messaggi[m.tipo]?.(m),
     suAudio: flusso => { audio.srcObject = flusso; suona(); },
-    suMicrofono: () => { inviaStato(); disegna(); },
+    suMicrofono: () => { inviaStato(); aggiornaParlato(); },
+    suErroreMicrofono: () => {
+      if (!vuoleParlare()) return;
+      chiudiMicrofono();
+      avvisa('Il microfono non si apre. Chiudi le altre app che lo usano e riprova.', 5000);
+    },
     suInterruzione: chiudiMicrofono,
+    altaQualita: scelte.altaQualita,
   });
   try {
     await sessione.apriMicrofono(scelte.cuffie);
@@ -405,15 +420,15 @@ function disegnaTally() {
 }
 
 function disegnaParla() {
-  const tasto = $('parla'), attivo = parlando();
-  tasto.className = attivo ? 'attivo' : mutoRegia ? 'chiuso' : '';
+  const tasto = $('parla'), attivo = parlando(), apro = !attivo && vuoleParlare();
+  tasto.className = attivo ? 'attivo' : mutoRegia ? 'chiuso' : apro ? 'apro' : '';
   tasto.disabled = !collegato;
   tasto.setAttribute('aria-pressed', attivo);
   const nomi = verso().map(c => (testo(c.nome) || c.id).toUpperCase()).join(', ');
-  tasto.querySelector('b').textContent = mutoRegia ? 'CHIUSO DALLA REGIA' : attivo ? 'STAI PARLANDO' : 'PARLA';
+  tasto.querySelector('b').textContent = mutoRegia ? 'CHIUSO DALLA REGIA' : attivo ? 'STAI PARLANDO' : apro ? 'APRO IL MICROFONO' : 'PARLA';
   tasto.querySelector('.verso').textContent = mutoRegia ? 'non puoi parlare'
     : !benvenuto ? 'non ancora collegato'
-      : attivo ? `verso ${nomi}` : nomi ? `tieni premuto · verso ${nomi}` : 'accendi PARLO su un canale';
+      : attivo ? `verso ${nomi}` : apro ? 'aspetta a parlare' : nomi ? `tieni premuto · verso ${nomi}` : 'accendi PARLO su un canale';
   tasto.querySelector('.rilascia').hidden = !attivo || premute.size === 0;
   if (!attivo) tasto.querySelector('.livello').hidden = true;
 }
@@ -424,14 +439,15 @@ function disegnaStato() {
   const pila = batteria === null ? null : `${batteria}%`;
   const piede = $('riga-stato');
   piede.textContent = !collegato ? (maiCollegato ? 'Collegamento in corso…' : 'PERSO, rientro…')
-    : [rete(), ms ?? 'ritardo non disponibile', mic?.label || 'microfono non disponibile', `batteria ${pila ?? 'non disponibile'}`].filter(Boolean).join(' · ');
+    : [rete(), ms ?? 'ritardo non disponibile', mic?.label || (micChiuso() ? 'microfono chiuso' : 'microfono non disponibile'), `batteria ${pila ?? 'non disponibile'}`].filter(Boolean).join(' · ');
   piede.className = !collegato && !maiCollegato ? 'perso' : '';
 
   const scrivi = (id, valore, classe = '') => { $(id).textContent = valore ?? 'non disponibile'; $(id).className = classe; };
   scrivi('s-collegamento', collegato ? misure?.percorso ?? 'collegato' : maiCollegato ? 'collegamento in corso' : 'PERSO, rientro…', collegato ? 'verde' : 'arancio');
   scrivi('s-ritardo', ms);
   scrivi('s-persi', misure?.persiPct == null ? null : `${misure.persiPct.toFixed(1).replace('.', ',')}%`);
-  scrivi('s-microfono', mic?.label || null);
+  scrivi('s-microfono', mic?.label
+    || (micChiuso() ? ['chiuso', sessione.ultimoNome].filter(Boolean).join(' · ') : null));
   // Il profilo Bluetooth non si legge: si vede solo se il microfono va a 16 kHz o meno.
   const hz = mic?.getSettings?.().sampleRate;
   scrivi('s-bluetooth', hz && hz <= 16000 ? `voce (profilo chiamata), ${hz / 1000} kHz` : null);
@@ -574,7 +590,11 @@ for (const i of document.querySelectorAll('[data-opzione]')) {
     salva();
     for (const altro of document.querySelectorAll(`[data-opzione="${nome}"]`)) altro.checked = i.checked;
     if (nome === 'cuffie' && dentro) {
-      sessione.apriMicrofono(scelte.cuffie).catch(() => { $('esito-prova').textContent = 'Il microfono non si è riaperto: esci e rientra.'; });
+      sessione.cambiaCuffie(scelte.cuffie).catch(() => { $('esito-prova').textContent = 'Il microfono non si è riaperto: esci e rientra.'; });
+    }
+    if (nome === 'altaQualita' && dentro) {
+      sessione.impostaAltaQualita(scelte.altaQualita);
+      disegna();
     }
   });
 }
@@ -587,10 +607,21 @@ if (!navigator.vibrate) {
 
 /** «Prova audio»: un suono in cuffia e quattro secondi di ascolto del microfono, solo qui. */
 $('prova-audio').addEventListener('click', async () => {
-  const esito = $('esito-prova'), traccia = sessione?.traccia;
-  if (!traccia) return;
+  const esito = $('esito-prova');
+  if (!sessione) return;
   $('prova-audio').disabled = true;
   new Audio(URL.createObjectURL(suono())).play().catch(() => {});
+  try {
+    await sessione.conMicrofono(traccia => provaMicrofono(traccia, esito));
+  } catch {
+    esito.textContent = 'Il microfono non si apre.';
+  } finally {
+    $('prova-audio').disabled = false;
+  }
+});
+
+async function provaMicrofono(traccia, esito) {
+  if (!traccia) return;
   const copia = traccia.clone();
   copia.enabled = true; // la copia non va a kMix
   const ctx = new AudioContext();
@@ -610,9 +641,8 @@ $('prova-audio').addEventListener('click', async () => {
   } finally {
     copia.stop();
     await ctx.close();
-    $('prova-audio').disabled = false;
   }
-});
+}
 
 /** Un secondo di tono a 880 Hz, come file WAV. */
 function suono() {
@@ -638,7 +668,10 @@ document.addEventListener('visibilitychange', () => {
   // Rientro in primo piano (DR-1754): schermo, microfono, ascolto, collegamento.
   incontro.sveglia();
   tieniAcceso();
-  if (sessione.traccia?.readyState === 'ended') sessione.apriMicrofono(scelte.cuffie).catch(() => esci('Il telefono ha chiuso il microfono. Tocca «Entra».'));
+  // A microfono da tenere aperto, uno che il telefono ha chiuso si riapre; se no lo fa `controlla`.
+  if (sessione.traccia?.readyState === 'ended' && !sessione.altaQualita) {
+    sessione.apriMicrofono().catch(() => esci('Il telefono ha chiuso il microfono. Tocca «Entra».'));
+  }
   suona();
   sessione.controlla();
 });

@@ -76,7 +76,7 @@
 
 <main id="dentro" hidden>
   <div id="onda" role="status"><i aria-hidden="true"></i><span></span></div>
-  <div class="video"><video id="program" autoplay muted playsinline></video><p id="senza-program">Program non disponibile</p></div>
+  <div class="video"><video id="program" autoplay muted playsinline></video><p id="senza-program">Program non disponibile</p><div id="regia-parla" role="status"></div></div>
   <section class="pannello cuffia-pannello">
     <h2>In cuffia</h2>
     <div class="volume"><label for="v-program">Program</label><input id="v-program" type="range" min="0" max="100" disabled><output for="v-program">—</output></div>
@@ -101,6 +101,7 @@
       <div class="livello" id="livello-mio" aria-hidden="true"></div>
     </div>
     <button id="microfono" class="tasto"><svg class="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/><path class="barrato" d="M4 3l16 18"/></svg><span></span></button>
+    <button id="regia" class="tasto" type="button" aria-pressed="false" aria-keyshortcuts="Space" hidden>Parla con la regia<small>tieni premuto</small></button>
   </section>
 </main>
 

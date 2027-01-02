@@ -47,7 +47,7 @@ export class Sessione {
    * @param {object} o traccia() -> MediaStreamTrack|null, preset() -> nome, camera() -> MediaStreamTrack|null
    *   o `undefined` se il preset non ha webcam, slide() come camera() per le slide del relatore, iceServers() -> [..], invia(dati) verso kMix,
    *   suStato('collego'|'collegato'|'perso'), suMessaggio(m), suAudio(stream), suVideo(stream),
-   *   suRifiuto(motivo), suCamera(accettata), suSilenzio() (due tentativi senza risposta: forse il servizio è muto).
+   *   suIncerto() (la rete vacilla), suRifiuto(motivo), suCamera(accettata), suSilenzio() (due tentativi senza risposta: forse il servizio è muto).
    */
   constructor(o) {
     this.o = o;
@@ -200,7 +200,10 @@ export class Sessione {
     if (giro !== this.giro) return;
     clearTimeout(this.grazia);
     if (stato === 'failed' || stato === 'closed') this.caduta(giro);
-    else if (stato === 'disconnected') this.grazia = setTimeout(() => this.caduta(giro), GRAZIA_MS);
+    else if (stato === 'disconnected') {
+      this.o.suIncerto();
+      this.grazia = setTimeout(() => this.caduta(giro), GRAZIA_MS);
+    }
   }
 
   caduta(giro, attesa) {

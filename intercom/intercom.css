@@ -99,6 +99,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:10px;ba
 #parla.attivo{background:var(--acceso);border-color:var(--bianco);color:var(--bg-0)}
 #parla.attivo b{font-size:20px}
 #parla.attivo span{color:#26262b}
+#parla.apro{border-color:var(--focus)}
+#parla.apro b{font-size:18px}
 #parla.chiuso{border-color:var(--pericolo-linea)}
 #parla.chiuso b{font-size:18px;color:var(--pericolo)}
 #parla:disabled{opacity:.5}

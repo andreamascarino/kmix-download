@@ -1,6 +1,6 @@
 // La pagina si apre anche se la rete balla: prima la rete, così un aggiornamento arriva subito;
 // senza rete vale la copia. Le richieste di incontro (POST e /prova/) non si toccano.
-const CACHE = 'intercom-2';
+const CACHE = 'intercom-3';
 const FILES = ['./', 'intercom.css', 'app.js', 'sessione.js', 'incontro.js',
   'manifest.webmanifest', 'icona.svg', 'icona-180.png', 'icona-512.png'];
 
